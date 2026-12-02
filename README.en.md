@@ -1,31 +1,48 @@
 [中文](README.md)
 
-# 100bcards Auto Pack Opener
+# 100bcards Auto Pack Opener and Catalog Helper
 
-A small set of browser-console scripts for [100bcards.com](https://100bcards.com/). They claim free packs, open available packs, and handle the level-up prompt through the normal page controls.
+A Chrome / Edge extension for [100bcards.com](https://100bcards.com/) combining the auto pack opener with catalog search and sorting. The panel appears automatically after installation; pasting a Console script is no longer required.
 
 ## Files
 
-- `auto-open.js`: baseline version. Claims free market packs, opens packs that can be handled automatically, and skips the name-required “同名之缘包”.
-- `auto-open-with-chests.js`: adds collection of the level chest in the upper-right corner.
-- `auto-open-with-chests-and-name.js`: adds an optional name field. When a name is entered, it attempts to process “同名之缘包”; when the field is empty, those packs are skipped.
-- `auto-open-continuous.js`: builds on the name-enabled version and keeps running; after the current inventory is handled, it checks the market every minute until you click **停止** (Stop).
+- `extension/`: the complete extension. See [installation and usage](extension/README.md) (Chinese).
+- `extension/auto-open.js`: the auto opener, loaded by the extension.
+- `extension/content.js`: catalog search and sorting, loaded by the extension.
 
-## Usage
+## Installation
+
+Enable Developer mode at `chrome://extensions/` in Chrome or `edge://extensions/` in Edge. Click **Load unpacked**, select the repository's `extension` folder, and refresh the game.
+
+When updating, reload the extension in the browser's extension manager and refresh the game. This also ends any previously pasted Console script; use the extension afterward.
+
+## Catalog search and sorting
+
+Open the catalog and click **读取全部卡片** (Read all cards). Search matches complete or partial names across all indexed pages. Sorting supports total score, rarity, age, and all six attributes: physique, intelligence, happiness, fame, appearance, and luck. Ascending/descending order, native favorites and rarity filters are supported.
+
+The original catalog renders one page at a time, and the six attributes appear only in person details. The first scan reads each page and its details; it shows progress and can be canceled. Re-scan after collecting new cards or refreshing the page. Only cards already collected in this browser profile are searchable.
+
+## Auto opener usage
 
 1. Open your game page at `https://100bcards.com/`.
-2. Open the browser developer tools Console.
-3. Paste and run one complete script.
-4. Enter an optional name in the panel, then click **开始** (Start).
-5. Click **停止** (Stop) when you want to end the run.
+2. Expand the **自动开包** panel in the upper-right corner, enter an optional name, and click **开始** (Start).
+3. Click **停止** (Stop) when you want to end the run.
 
-Run only one version on a page at a time. Stop the current script before switching versions, then refresh the page or run the new script. The continuous version keeps running until you click **停止** (Stop) or it encounters an unrecognized page state.
+It claims free packs and level chests, handles name dialogs and level-up prompts, and keeps checking the market every minute after the inventory is handled. It stops on request or on an unrecognized page state. Refreshing the page requires starting it manually again.
+
+Opening the catalog or trophies stops the auto opener and collapses its panel. Catalog scanning waits for the opener's loop to finish and blocks restarting until scanning ends. Starting afterward returns to the home view.
 
 ## Boundaries
 
-The scripts use the normal page controls for market claims, the level chest, pack selection, “下一张” (next card), “下一包” (next pack), and the level-up prompt. They do not buy packs, call private game APIs, or directly rewrite the save data. The page must remain active; browser minimization or background timer throttling may pause the page.
+The extension uses the normal page controls for market claims, the level chest, pack selection, “下一张” (next card), “下一包” (next pack), and the level-up prompt. It does not buy packs, call private game APIs, or directly rewrite the save data. The page must remain active; browser minimization or background timer throttling may pause the page.
 
-Unknown dialogs are left for manual handling. In the name-enabled version, the entered text is submitted to the current game page for the “同名之缘包” name lookup.
+Unknown dialogs are left for manual handling. The name entered in the panel is submitted to pack dialogs on the current game page that contain a text input; those packs are skipped when the field is empty.
+
+The extension only runs on `100bcards.com` and does not upload card data or directly read/write the game save. Game progress remains specific to the original browser profile.
+
+## Validation
+
+Extension regression tests use Playwright and a locally installed Chrome: `node --test` (the environment must be able to load the `playwright` module). Coverage includes catalog search/sorting, native actions, the auto opener, and coordination between both features. On Windows, Edge also validates unpacked extension loading. The extension itself needs neither Node.js nor Playwright.
 
 ## License
 

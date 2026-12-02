@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>100bcards catalog fixture</title>
+<body>
+  <section id="homeView" hidden>
+    <button id="levelChest">宝箱 1</button>
+    <span id="pileCount">0</span>
+    <div id="packWrap"><button id="pouch">开包</button></div>
+    <div id="tray"></div>
+  </section>
+  <section id="marketView" hidden>
+    <div id="marketFree"><button data-free>免费领取</button></div>
+    <div id="baseOffer"></div><div id="marketGrid"></div>
+  </section>
+  <section id="trophyView" hidden></section>
+  <section id="binderView">
+    <button id="allTab" aria-pressed="true">全部</button>
+    <button id="favoritesTab" aria-pressed="false">收藏</button>
+    <div id="tierFilter">
+      <button data-tier="0" aria-pressed="false">N</button>
+      <button data-tier="1" aria-pressed="false">R</button>
+      <button data-tier="2" aria-pressed="false">SR</button>
+      <button data-tier="3" aria-pressed="false">SSR</button>
+      <button data-tier="4" aria-pressed="false">UR</button>
+    </div>
+    <div id="binderList"></div>
+    <nav id="binderPager"></nav>
+  </section>
+  <section id="resultView" hidden>
+    <div id="personCard"></div>
+    <button id="favoriteButton" aria-pressed="false">收藏人物</button>
+    <button id="resultBack">返回图鉴</button>
+    <button id="againButton" hidden>下一包</button>
+  </section>
+  <div id="dialog" hidden><h2 id="dialogTitle">前世回忆包</h2><form>
+    <input type="text"><button type="submit">确定</button>
+  </form></div>
+  <button id="levelDialogOk" hidden>太棒了</button>
+  <nav><button id="homeButton">主页</button><button id="binderButton">图鉴</button>
+    <button id="marketButton">市场 1</button></nav>
+  <p id="homeCount">已开启 0 包</p>
+  <script>
+    (() => {
+      const tiers = ['N', 'R', 'SR', 'SSR', 'UR'];
+      const records = Array.from({ length: 47 }, (_, index) => ({
+        key: `${index + 1}:${240 + index * 3}`,
+        name: index === 0 ? 'Alpha' : index === 25 ? 'ALPHA' : index === 44 ? '跨页目标' : `人物${String(index + 1).padStart(2, '0')}`,
+        tier: index % 5,
+        age: 240 + index * 3,
+        score: index === 0 ? 10 : index === 1 ? 100 : 20 + index,
+        attributes: Array.from({ length: 6 }, (_, stat) => (index * (11 + stat * 2) + stat * 7) % 101),
+        favorite: index % 3 === 0
+      }));
+      records[46].score = null;
+      records[46].attributes = Array(6).fill(null);
+      const state = { page: 0, favorites: false, tiers: new Set() };
+      const events = { detail: [], detailAutoBusy: [], favorite: [], back: 0, pager: 0, auto: [] };
+      const auto = { inventory: { 'base:1': 1, 'namesake:1': 1 }, pile: 0, selected: null, draws: 0, submitted: [] };
+      let currentDetail = null;
+      const list = document.querySelector('#binderList');
+      const pager = document.querySelector('#binderPager');
+      function show(view) {
+        for (const id of ['home', 'binder', 'result', 'market', 'trophy']) {
+          document.querySelector(`#${id}View`).hidden = id !== view;
+        }
+        document.body.dataset.screen = view;
+      }
+      function renderHome() {
+        document.querySelector('#pileCount').textContent = auto.pile;
+        document.querySelector('#homeCount').textContent = `已开启 ${auto.draws} 包`;
+        document.querySelector('#tray').innerHTML = Object.entries(auto.inventory)
+          .filter(([, count]) => count > 0)
+          .map(([key, count]) => `<button data-pack="${key}" aria-label="${key}">${count}</button>`).join('');
+      }
+      function openPack() {
+        auto.pile--;
+        auto.draws++;
+        document.querySelector('#personCard').textContent = `已开卡片 ${auto.draws}`;
+        document.querySelector('#againButton').hidden = false;
+        renderHome();
+        show('result');
+      }
+      function currentRecords() {
+        return records.filter(record => (!state.favorites || record.favorite) &&
+          (!state.tiers.size || state.tiers.has(record.tier)));
+      }
+      function renderBinder() {
+        const filtered = currentRecords();
+        const pages = Math.max(1, Math.ceil(filtered.length / 20));
+        state.page = Math.min(state.page, pages - 1);
+        list.replaceChildren();
+        for (const record of filtered.slice(state.page * 20, (state.page + 1) * 20)) {
+          const article = document.createElement('article');
+          article.className = `binder-card rarity-frame ${tiers[record.tier]}`;
+          article.innerHTML = `<button class="binder-open" data-person="${record.key}"><div class="portrait-meta"><span class="serial">NO. ${String(record.key.split(':')[0]).padStart(11, '0')}</span><span class="card-grade ${tiers[record.tier]}"><strong>${record.score ?? '?'}</strong></span></div><div class="binder-meta"><strong></strong><small>中国 · ${Math.floor(record.age / 12)}岁</small></div></button><button class="binder-favorite" data-favorite="${record.key}" aria-pressed="${record.favorite}">收藏</button>`;
+          article.querySelector('.binder-meta strong').textContent = record.name;
+          list.append(article);
+        }
+        pager.innerHTML = `<button data-page="-1" ${state.page === 0 ? 'disabled' : ''}>上一页</button><span><b>${state.page + 1}</b> / ${pages}</span><button data-page="1" ${state.page === pages - 1 ? 'disabled' : ''}>下一页</button>`;
+        document.querySelector('#allTab').setAttribute('aria-pressed', String(!state.favorites));
+        document.querySelector('#favoritesTab').setAttribute('aria-pressed', String(state.favorites));
+        for (const button of document.querySelectorAll('#tierFilter button')) {
+          button.setAttribute('aria-pressed', String(state.tiers.has(Number(button.dataset.tier))));
+        }
+      }
+      document.addEventListener('click', event => {
+        if (event.target.closest('#homeButton')) {
+          events.auto.push('home');
+          show('home');
+          return;
+        }
+        if (event.target.closest('#binderButton')) {
+          events.auto.push('binder');
+          renderBinder();
+          show('binder');
+          return;
+        }
+        if (event.target.closest('#marketButton')) {
+          events.auto.push('market');
+          show('market');
+          return;
+        }
+        const claim = event.target.closest('#marketFree [data-free]');
+        if (claim && !claim.disabled) {
+          events.auto.push('claim');
+          auto.inventory['base:1'] = (auto.inventory['base:1'] || 0) + 1;
+          claim.disabled = true;
+          claim.textContent = '已领取';
+          document.querySelector('#marketButton').textContent = '市场 0';
+          renderHome();
+          return;
+        }
+        if (event.target.closest('#levelChest')) {
+          events.auto.push('chest');
+          document.querySelector('#levelChest').textContent = '宝箱 0';
+          return;
+        }
+        const pack = event.target.closest('#tray [data-pack]');
+        if (pack) {
+          events.auto.push(`select:${pack.dataset.pack}`);
+          auto.selected = pack.dataset.pack;
+          auto.inventory[auto.selected]--;
+          auto.pile++;
+          renderHome();
+          return;
+        }
+        if (event.target.closest('#pouch')) {
+          events.auto.push('pouch');
+          if (auto.selected?.startsWith('namesake:')) document.querySelector('#dialog').hidden = false;
+          else openPack();
+          return;
+        }
+        if (event.target.closest('#againButton')) {
+          events.auto.push('again');
+          show('home');
+          return;
+        }
+        const person = event.target.closest('[data-person]');
+        if (person) {
+          const record = records.find(item => item.key === person.dataset.person);
+          if (!record) throw new Error('Unknown native person key');
+          events.detail.push(record.key);
+          events.detailAutoBusy.push(Boolean(window.cardsAuto?.state.busy));
+          currentDetail = record;
+          document.querySelector('#binderView').hidden = true;
+          document.querySelector('#resultView').hidden = false;
+          document.querySelector('#againButton').hidden = true;
+          document.querySelector('#personCard').innerHTML = [0, 1, 2, 3, 5, 4]
+            .map(stat => `<div data-attribute="${stat}"><div class="radar-readout"><b>${record.attributes[stat] ?? '?'}</b></div></div>`).join('');
+          document.querySelector('#favoriteButton').setAttribute('aria-pressed', String(record.favorite));
+          return;
+        }
+        if (event.target.closest('#favoriteButton')) {
+          currentDetail.favorite = !currentDetail.favorite;
+          events.favorite.push(currentDetail.key);
+          document.querySelector('#favoriteButton').setAttribute('aria-pressed', String(currentDetail.favorite));
+          return;
+        }
+        const favorite = event.target.closest('[data-favorite]');
+        if (favorite) {
+          const record = records.find(item => item.key === favorite.dataset.favorite);
+          record.favorite = !record.favorite;
+          events.favorite.push(record.key);
+          favorite.setAttribute('aria-pressed', String(record.favorite));
+          if (state.favorites) renderBinder();
+          return;
+        }
+        if (event.target.closest('#resultBack')) {
+          events.back++;
+          document.querySelector('#resultView').hidden = true;
+          document.querySelector('#binderView').hidden = false;
+          renderBinder();
+          return;
+        }
+        const pageButton = event.target.closest('#binderPager [data-page]');
+        if (pageButton && !pageButton.disabled) {
+          events.pager++;
+          state.page += Number(pageButton.dataset.page);
+          renderBinder();
+          return;
+        }
+        if (event.target.closest('#allTab, #favoritesTab')) {
+          state.favorites = Boolean(event.target.closest('#favoritesTab'));
+          state.page = 0;
+          renderBinder();
+          return;
+        }
+        const tier = event.target.closest('#tierFilter [data-tier]');
+        if (tier) {
+          const value = Number(tier.dataset.tier);
+          if (state.tiers.has(value)) state.tiers.delete(value);
+          else state.tiers.add(value);
+          state.page = 0;
+          renderBinder();
+        }
+      });
+      document.querySelector('#dialog form').addEventListener('submit', event => {
+        event.preventDefault();
+        auto.submitted.push(document.querySelector('#dialog input').value);
+        events.auto.push('name-submit');
+        document.querySelector('#dialog').hidden = true;
+        openPack();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') document.querySelector('#dialog').hidden = true;
+      });
+      window.fixture = {
+        records, state, events, auto, renderBinder, renderHome, show,
+        addRecord() {
+          records.unshift({ key: '999:720', name: '新增卡片', tier: 4, age: 720,
+            score: 999, attributes: [99, 98, 97, 96, 95, 94], favorite: true });
+          renderBinder();
+        }
+      };
+      renderHome();
+      renderBinder();
+    })();
+  </script>
+</body>
+</html>

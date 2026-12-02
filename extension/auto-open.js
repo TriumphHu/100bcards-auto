@@ -4,12 +4,12 @@
     throw new Error('请在 https://100bcards.com/ 页面运行。');
   }
   if (window.cardsAuto) {
-    if (window.cardsAuto.version === 'with-chests') {
+    if (window.cardsAuto.version === 'extension-v1') {
       window.cardsAuto.show();
       return;
     }
     if (window.cardsAuto.state?.running || window.cardsAuto.state?.busy) {
-      throw new Error('请先停止旧版自动开包，再运行带宝箱版。');
+      throw new Error('请先停止旧版自动开包，再运行新版。');
     }
     window.cardsAuto.stop?.();
     document.querySelector('#cards-auto-panel')?.remove();
@@ -30,24 +30,34 @@
   const total = () => number($('#homeCount'));
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const namesake = key => key?.startsWith('namesake:');
-  const state = { running: false, busy: false, opened: 0, claimed: 0, chests: 0, upgrades: 0 };
+  const MARKET_RECHECK_MS = 60_000;
+  const state = {
+    running: false, busy: false, opened: 0, claimed: 0, chests: 0,
+    namesakeOpened: 0, name: '', upgrades: 0
+  };
   let baseline = 0;
   let pendingSelection = null;
   let skipCurrent = false;
   let lastMarketCheck = 0;
   let emptyMarketBadge = null;
+  let runFinished = Promise.resolve();
+  let finishRun;
 
-  const panel = document.createElement('aside');
+  const panel = document.createElement('details');
   panel.id = 'cards-auto-panel';
+  panel.open = !visible($('#binderView')) && !visible($('#trophyView'));
   panel.setAttribute('aria-label', '自动开包控制');
   panel.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;' +
-    'width:255px;padding:14px;border-radius:12px;background:#221a38;color:white;' +
+    'width:255px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:14px;border-radius:12px;background:#221a38;color:white;' +
     'box-shadow:0 4px 22px #0006;font:14px/1.6 sans-serif;text-align:left';
-  panel.innerHTML = '<strong>自动开包</strong><div data-status>准备就绪</div>' +
+  panel.innerHTML = '<summary style="cursor:pointer;font-weight:700">自动开包</summary><div data-status>准备就绪</div>' +
     '<div data-counts></div><div style="display:flex;gap:8px;margin-top:8px">' +
     '<button type="button" data-start>开始</button>' +
     '<button type="button" data-stop>停止</button></div>' +
-    '<small>只领免费包；需要名字的包会跳过。刷新页面后需重新运行。</small>';
+    '<label style="display:block;margin-top:8px">卡包名字 ' +
+    '<input type="text" data-name autocomplete="off" ' +
+    'style="box-sizing:border-box;width:100%;margin-top:4px;padding:5px"></label>' +
+    '<small>填写后用于需要名字的卡包；留空时跳过。库存处理完后每分钟检查市场，点停止结束。查看图鉴时自动停止。</small>';
   for (const button of panel.querySelectorAll('button')) {
     button.style.cssText = 'padding:6px 16px;border:0;border-radius:6px;' +
       'background:#ebdcff;color:#211332;cursor:pointer;font:inherit';
@@ -55,9 +65,10 @@
   document.body.append(panel);
   const status = message => {
     state.opened = Math.max(0, total() - baseline);
+    panel.querySelector('[data-start]').disabled = state.busy;
     panel.querySelector('[data-status]').textContent = message;
     panel.querySelector('[data-counts]').textContent =
-      `本次开 ${state.opened} 包 · 领取 ${state.claimed} 项 · 宝箱 ${state.chests} 个 · 升级 ${state.upgrades} 次`;
+      `本次开 ${state.opened} 包 · 领取 ${state.claimed} 项 · 宝箱领取 ${state.chests} 次 · 同名包 ${state.namesakeOpened} 个 · 升级 ${state.upgrades} 次`;
   };
   const wait = async (test, label, timeout = 15000) => {
     const end = Date.now() + timeout;
@@ -93,13 +104,50 @@
       return true;
     }
     if (visible($('#dialog'))) {
-      if ($('#dialogTitle')?.textContent.includes('同名之缘')) {
-        skipCurrent = true;
-        status('跳过需要名字的卡包');
-        document.dispatchEvent(new KeyboardEvent('keydown', {
-          key: 'Escape', code: 'Escape', bubbles: true
-        }));
-        await wait(() => !visible($('#dialog')), '关闭名字输入框');
+      const dialog = $('#dialog');
+      const nameField = [...dialog.querySelectorAll('input')]
+        .find(field => ['text', 'search'].includes(field.type) && ready(field));
+      if (nameField) {
+        if (!state.name) {
+          skipCurrent = true;
+          status('跳过需要名字的卡包');
+          document.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Escape', code: 'Escape', bubbles: true
+          }));
+          await wait(() => !visible($('#dialog')), '关闭名字输入框');
+          return true;
+        }
+        const beforeTotal = total();
+        const beforePile = number($('#pileCount'));
+        status('填写卡包名字');
+        nameField.focus();
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+        if (setter) setter.call(nameField, state.name);
+        else nameField.value = state.name;
+        nameField.dispatchEvent(new Event('input', { bubbles: true }));
+        nameField.dispatchEvent(new Event('change', { bubbles: true }));
+        const form = nameField.form;
+        const submit = [...dialog.querySelectorAll('button')].find(button => {
+          const label = `${button.getAttribute('aria-label') || ''} ${button.textContent}`.trim();
+          return ready(button) && /(确定|确认|搜索|查找|打开|提交|继续|下一步)/.test(label);
+        });
+        if (form?.requestSubmit) {
+          form.requestSubmit();
+        } else if (submit) {
+          click(submit);
+        } else {
+          nameField.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Enter', code: 'Enter', bubbles: true
+          }));
+          nameField.dispatchEvent(new KeyboardEvent('keyup', {
+            key: 'Enter', code: 'Enter', bubbles: true
+          }));
+        }
+        const opened = await wait(() => visible($('#resultView')) ||
+          total() > beforeTotal || number($('#pileCount')) < beforePile ||
+          ready($('#levelDialogOk')), '提交卡包名字');
+        if (opened && (visible($('#resultView')) || total() > beforeTotal ||
+            number($('#pileCount')) < beforePile)) state.namesakeOpened++;
         return true;
       }
       throw new Error('遇到需要手动处理的弹窗，已停止。');
@@ -144,7 +192,10 @@
     }
     if (visible($('#homeView'))) {
       const badge = number($('#marketButton'));
-      if (badge > 0 && badge !== emptyMarketBadge && Date.now() - lastMarketCheck > 3000) {
+      const marketCheckDue = Date.now() - lastMarketCheck >= MARKET_RECHECK_MS;
+      const marketBadgeChanged = badge > 0 && badge !== emptyMarketBadge &&
+        Date.now() - lastMarketCheck > 3000;
+      if (marketCheckDue || marketBadgeChanged) {
         status('检查市场免费卡包');
         click($('#marketButton'));
         await wait(() => visible($('#marketView')) || ready($('#levelDialogOk')),
@@ -164,7 +215,7 @@
         return true;
       }
       const packs = [...document.querySelectorAll('#tray button[data-pack]')];
-      const safe = packs.find(el => !namesake(el.dataset.pack) && number(el) > 0);
+      const safe = packs.find(el => (!namesake(el.dataset.pack) || state.name) && number(el) > 0);
       if (!pendingSelection && safe) {
         pendingSelection = safe.dataset.pack;
         const key = pendingSelection;
@@ -199,8 +250,11 @@
         skipCurrent = false;
         return true;
       }
-      status('可直接打开的卡包已处理完；名字包保留。');
-      return false;
+      status(state.name
+        ? '库存已处理完，等待市场刷新；点停止结束。'
+        : '库存已处理完，名字包保留；等待市场刷新，点停止结束。');
+      await sleep(1000);
+      return state.running;
     }
     await wait(() => visible($('#homeView')) || visible($('#resultView')) ||
       visible($('#marketView')) || visible($('#dialog')) || ready($('#levelDialogOk')),
@@ -211,29 +265,56 @@
   const stop = () => {
     state.running = false;
     status('已停止');
+    return runFinished;
   };
   async function start() {
     if (state.busy) return;
+    if (window.cardsCatalog?.busy) {
+      status('图鉴正在读取，请稍后开始开包。');
+      return;
+    }
     baseline = total();
-    Object.assign(state, { running: true, busy: true, opened: 0, claimed: 0, chests: 0, upgrades: 0 });
+    Object.assign(state, {
+      running: true, busy: true, opened: 0, claimed: 0, chests: 0,
+      namesakeOpened: 0, name: panel.querySelector('[data-name]').value.trim(), upgrades: 0
+    });
     pendingSelection = null;
     skipCurrent = false;
     lastMarketCheck = 0;
+    runFinished = new Promise(resolve => { finishRun = resolve; });
     status('运行中');
     try {
+      if (visible($('#resultView')) && !visible($('#againButton')) && ready($('#resultBack'))) {
+        click($('#resultBack'));
+      }
+      if (visible($('#binderView')) || visible($('#trophyView'))) {
+        click($('#homeButton'));
+        if (!await settleHome()) return;
+      }
       while (state.running && await step()) await sleep(200);
     } catch (error) {
-      status(error.message);
-      console.error('[自动开包]', error);
+      if (state.running) {
+        status(error.message);
+        console.error('[自动开包]', error);
+      }
     } finally {
       state.running = false;
       state.busy = false;
       status(panel.querySelector('[data-status]').textContent);
+      finishRun();
     }
   }
   panel.querySelector('[data-start]').addEventListener('click', start);
   panel.querySelector('[data-stop]').addEventListener('click', stop);
-  window.cardsAuto = { start, stop, state, show: () => { panel.hidden = false; }, version: 'with-chests' };
+  document.addEventListener('click', event => {
+    if (event.target.closest('#binderButton, #trophyButton, #binderList [data-person]')) {
+      panel.open = false;
+      if (state.running) stop();
+    }
+  }, true);
+  window.cardsAuto = {
+    start, stop, state, show: () => { panel.hidden = false; panel.open = true; }, version: 'extension-v1'
+  };
   baseline = total();
   status('准备就绪，点击开始');
 })();
