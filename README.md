@@ -2,19 +2,27 @@
 
 # 100bcards 自动开包与图鉴助手
 
-这是运行在 [100bcards.com](https://100bcards.com/) 的 Chrome / Edge 扩展，包含自动开包和图鉴搜索、排序。安装后自动显示控制面板，无需粘贴 Console 脚本。
+这是运行在 [100bcards.com](https://100bcards.com/) 的自动开包与图鉴搜索、排序助手。电脑可使用 Chrome / Edge 扩展，手机 Edge 可通过 Tampermonkey 运行用户脚本；两种方式共用同一份功能源码，无需粘贴 Console 脚本。
 
 ## 文件
 
 - `extension/`：完整扩展，安装与使用见 [扩展说明](extension/README.md)。
 - `extension/auto-open.js`：自动开包实现，由扩展自动加载。
 - `extension/content.js`：图鉴搜索与排序实现，由扩展自动加载。
+- `userscript/100bcards-helper.user.js`：包含全部功能和样式的单文件用户脚本，目标兼容 Tampermonkey / Violentmonkey，见 [手机安装说明](userscript/README.md)。
+- `scripts/build-userscript.cjs`：从扩展源码生成用户脚本，无额外构建依赖。
 
-## 安装
+## 电脑扩展安装
 
 在 Chrome 的 `chrome://extensions/` 或 Edge 的 `edge://extensions/` 开启开发者模式，选择“加载已解压的扩展程序”，加载本仓库的 `extension` 文件夹。刷新游戏页面后即可使用。
 
 更新旧版扩展时，在扩展管理页重新加载，再刷新游戏页面。刷新也会结束之前的 Console 脚本，之后只运行扩展即可。
+
+## 手机 Edge 用户脚本
+
+在手机 Edge 中安装 Tampermonkey，按其提示允许用户脚本执行，再打开 [用户脚本安装地址](https://raw.githubusercontent.com/TriumphHu/100bcards-auto/main/userscript/100bcards-helper.user.js) 确认安装。详细步骤及未弹出安装页时的处理见 [用户脚本说明](userscript/README.md)。
+
+手机端开包面板默认折叠，轻点标题展开，拖动标题可移动面板；拖动范围限制在屏幕内。扩展版与用户脚本版只选一种运行，同一页面不要同时启用。
 
 ## 图鉴搜索与排序
 
@@ -25,7 +33,7 @@
 ## 自动开包
 
 1. 打开自己的 `https://100bcards.com/` 游戏页面。
-2. 展开右上角的“自动开包”面板，填写可选名字，然后点击“开始”。
+2. 展开“自动开包”面板（电脑右上角、手机默认右下角），填写可选名字，然后点击“开始”。
 3. 需要中止时点击“停止”。
 
 会领取免费卡包和等级宝箱、填写名字弹窗、处理升级提示。库存处理完后继续运行，每分钟检查市场，直到点击“停止”或遇到无法识别的页面状态。刷新页面后需要手动开始。
@@ -43,6 +51,8 @@
 ## 验证
 
 扩展回归测试使用 Playwright 和本机 Chrome，运行 `node --test`（需要环境中可以加载 `playwright` 模块）。覆盖图鉴搜索与排序、原生操作、自动开包及两项功能互斥；Windows 上另用 Edge 验证解压加载。扩展本身无需 Node.js 或 Playwright。
+
+修改扩展源码后运行 `node scripts/build-userscript.cjs` 更新用户脚本，使用 `node scripts/build-userscript.cjs --check` 检查生成文件是否同步。用户脚本另有触屏窄视口、拖动、重复注入和功能回归测试；这些是桌面 Chromium 的手机模拟，尚未完成实际安卓 Edge 与脚本管理器的真机验证。
 
 ## 许可
 

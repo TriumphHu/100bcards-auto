@@ -2,19 +2,27 @@
 
 # 100bcards Auto Pack Opener and Catalog Helper
 
-A Chrome / Edge extension for [100bcards.com](https://100bcards.com/) combining the auto pack opener with catalog search and sorting. The panel appears automatically after installation; pasting a Console script is no longer required.
+An auto pack opener and catalog search/sorting helper for [100bcards.com](https://100bcards.com/). Use the Chrome / Edge extension on desktop, or the userscript through Tampermonkey on mobile Edge. Both distributions share the same source; pasting a Console script is not required.
 
 ## Files
 
 - `extension/`: the complete extension. See [installation and usage](extension/README.md) (Chinese).
 - `extension/auto-open.js`: the auto opener, loaded by the extension.
 - `extension/content.js`: catalog search and sorting, loaded by the extension.
+- `userscript/100bcards-helper.user.js`: a self-contained userscript targeting Tampermonkey / Violentmonkey. See [mobile installation](userscript/README.md) (Chinese).
+- `scripts/build-userscript.cjs`: generates the userscript from the extension sources without additional build dependencies.
 
-## Installation
+## Desktop extension installation
 
 Enable Developer mode at `chrome://extensions/` in Chrome or `edge://extensions/` in Edge. Click **Load unpacked**, select the repository's `extension` folder, and refresh the game.
 
 When updating, reload the extension in the browser's extension manager and refresh the game. This also ends any previously pasted Console script; use the extension afterward.
+
+## Mobile Edge userscript
+
+Install Tampermonkey in mobile Edge, follow its instructions to allow userscripts, then open the [userscript installation URL](https://raw.githubusercontent.com/TriumphHu/100bcards-auto/main/userscript/100bcards-helper.user.js). See the [userscript guide](userscript/README.md) for details and a manual installation fallback.
+
+On narrow screens, the opener starts collapsed. Tap its title to expand/collapse, or drag the title to move the panel within the viewport. Enable either the extension or the userscript on a page, not both.
 
 ## Catalog search and sorting
 
@@ -25,7 +33,7 @@ The original catalog renders one page at a time, and the six attributes appear o
 ## Auto opener usage
 
 1. Open your game page at `https://100bcards.com/`.
-2. Expand the **自动开包** panel in the upper-right corner, enter an optional name, and click **开始** (Start).
+2. Expand the **自动开包** panel (upper-right on desktop, initially lower-right on mobile), enter an optional name, and click **开始** (Start).
 3. Click **停止** (Stop) when you want to end the run.
 
 It claims free packs and level chests, handles name dialogs and level-up prompts, and keeps checking the market every minute after the inventory is handled. It stops on request or on an unrecognized page state. Refreshing the page requires starting it manually again.
@@ -43,6 +51,8 @@ The extension only runs on `100bcards.com` and does not upload card data or dire
 ## Validation
 
 Extension regression tests use Playwright and a locally installed Chrome: `node --test` (the environment must be able to load the `playwright` module). Coverage includes catalog search/sorting, native actions, the auto opener, and coordination between both features. On Windows, Edge also validates unpacked extension loading. The extension itself needs neither Node.js nor Playwright.
+
+After changing extension sources, run `node scripts/build-userscript.cjs`; use `node scripts/build-userscript.cjs --check` to detect a stale generated file. Userscript tests cover touch-sized narrow viewports, dragging, reinjection and core behavior. These run in desktop Chromium mobile emulation; actual Android Edge and script-manager integration have not yet been verified on a phone.
 
 ## License
 

@@ -45,7 +45,8 @@
 
   const panel = document.createElement('details');
   panel.id = 'cards-auto-panel';
-  panel.open = !visible($('#binderView')) && !visible($('#trophyView'));
+  panel.open = !window.matchMedia('(max-width: 600px)').matches &&
+    !visible($('#binderView')) && !visible($('#trophyView'));
   panel.setAttribute('aria-label', '自动开包控制');
   panel.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;' +
     'width:255px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:14px;border-radius:12px;background:#221a38;color:white;' +
@@ -63,6 +64,54 @@
       'background:#ebdcff;color:#211332;cursor:pointer;font:inherit';
   }
   document.body.append(panel);
+  const handle = panel.querySelector('summary');
+  const mobilePanel = window.matchMedia('(max-width: 600px)');
+  let drag = null;
+  let suppressClick = false;
+  const clampPanel = (left, top) => {
+    if (!mobilePanel.matches || !panel.hasAttribute('data-dragged')) return;
+    const rect = panel.getBoundingClientRect();
+    panel.style.setProperty('--cards-panel-left',
+      `${Math.max(0, Math.min(left ?? rect.left, window.innerWidth - rect.width))}px`);
+    panel.style.setProperty('--cards-panel-top',
+      `${Math.max(0, Math.min(top ?? rect.top, window.innerHeight - rect.height))}px`);
+  };
+  handle.addEventListener('pointerdown', event => {
+    if (!mobilePanel.matches || !event.isPrimary || event.button !== 0) return;
+    const rect = panel.getBoundingClientRect();
+    suppressClick = false;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      left: rect.left, top: rect.top, moved: false };
+    handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener('pointermove', event => {
+    if (!mobilePanel.matches || !drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) <= 6) return;
+    drag.moved = true;
+    event.preventDefault();
+    panel.setAttribute('data-dragged', '');
+    clampPanel(drag.left + dx, drag.top + dy);
+  });
+  const finishDrag = event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    suppressClick = event.type === 'pointerup' || drag.moved;
+    // A mobile browser can omit the compatibility click after a drag.
+    if (event.type === 'pointerup' && !drag.moved) panel.open = !panel.open;
+    drag = null;
+    if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+  };
+  handle.addEventListener('pointerup', finishDrag);
+  handle.addEventListener('pointercancel', finishDrag);
+  handle.addEventListener('lostpointercapture', finishDrag);
+  handle.addEventListener('click', event => {
+    if (!mobilePanel.matches || !suppressClick || event.detail === 0) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  panel.addEventListener('toggle', () => clampPanel());
+  window.addEventListener('resize', () => clampPanel());
   const status = message => {
     state.opened = Math.max(0, total() - baseline);
     panel.querySelector('[data-start]').disabled = state.busy;

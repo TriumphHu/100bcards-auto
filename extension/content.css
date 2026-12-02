@@ -51,6 +51,27 @@
 #binderView.cards-catalog-active .cards-catalog-value { color: #784d17; margin-top: 5px; font-weight: 700; }
 .cards-catalog-pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 20px 0; color: #493b2a; font: 13px sans-serif; }
 .cards-catalog-pager[hidden] { display: none; }
+@media (max-width: 600px) {
+  #cards-auto-panel {
+    top: auto !important;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+  #cards-auto-panel[data-dragged] {
+    top: var(--cards-panel-top) !important;
+    left: var(--cards-panel-left);
+    right: auto !important;
+    bottom: auto;
+  }
+  #cards-auto-panel summary { min-height: 44px; line-height: 44px; touch-action: none; user-select: none; }
+  #cards-auto-panel button, #cards-auto-panel input { min-height: 44px; }
+  #cards-auto-panel input { font-size: 16px; }
+  #cards-catalog-tools .cards-catalog-heading { flex-wrap: wrap; }
+  #cards-catalog-tools input, #cards-catalog-tools select { min-height: 44px; font-size: 16px; }
+  #cards-catalog-tools button, .cards-catalog-pager button { min-height: 44px; }
+  .cards-catalog-pager { flex-wrap: wrap; gap: 10px; }
+}
 @media (max-width: 360px) {
   #cards-catalog-tools { padding: 12px; }
   #cards-catalog-tools .cards-catalog-sort { grid-template-columns: 1fr; }

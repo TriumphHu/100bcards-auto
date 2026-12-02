@@ -2,6 +2,8 @@
 
 适用于 Chrome / Edge 的 Manifest V3 扩展，包含自动开包和图鉴搜索、排序。安装后自动显示控制面板，无需粘贴 Console 脚本，也无需构建。
 
+安卓 Edge 用户可使用 [Tampermonkey 用户脚本版](../userscript/README.md)。扩展与用户脚本只选一种运行，不要在同一页面同时启用。
+
 ## 安装
 
 1. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
