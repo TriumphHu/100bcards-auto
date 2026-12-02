@@ -1,0 +1,220 @@
+(() => {
+  'use strict';
+  if (location.hostname !== '100bcards.com') {
+    throw new Error('请在 https://100bcards.com/ 页面运行。');
+  }
+  if (window.cardsAuto) {
+    window.cardsAuto.show();
+    return;
+  }
+
+  const $ = selector => document.querySelector(selector);
+  const visible = el => {
+    if (!el || !el.isConnected) return false;
+    for (let p = el; p; p = p.parentElement) {
+      const style = getComputedStyle(p);
+      if (p.hidden || style.display === 'none' || style.visibility === 'hidden' ||
+          Number(style.opacity) === 0) return false;
+    }
+    return el.getClientRects().length > 0;
+  };
+  const ready = el => visible(el) && !el.disabled;
+  const number = el => Number((el?.textContent.match(/\d+/) || ['0'])[0]);
+  const total = () => number($('#homeCount'));
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const namesake = key => key?.startsWith('namesake:');
+  const state = { running: false, busy: false, opened: 0, claimed: 0, upgrades: 0 };
+  let baseline = 0;
+  let pendingSelection = null;
+  let skipCurrent = false;
+  let lastMarketCheck = 0;
+  let emptyMarketBadge = null;
+
+  const panel = document.createElement('aside');
+  panel.id = 'cards-auto-panel';
+  panel.setAttribute('aria-label', '自动开包控制');
+  panel.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;' +
+    'width:255px;padding:14px;border-radius:12px;background:#221a38;color:white;' +
+    'box-shadow:0 4px 22px #0006;font:14px/1.6 sans-serif;text-align:left';
+  panel.innerHTML = '<strong>自动开包</strong><div data-status>准备就绪</div>' +
+    '<div data-counts></div><div style="display:flex;gap:8px;margin-top:8px">' +
+    '<button type="button" data-start>开始</button>' +
+    '<button type="button" data-stop>停止</button></div>' +
+    '<small>只领免费包；需要名字的包会跳过。刷新页面后需重新运行。</small>';
+  for (const button of panel.querySelectorAll('button')) {
+    button.style.cssText = 'padding:6px 16px;border:0;border-radius:6px;' +
+      'background:#ebdcff;color:#211332;cursor:pointer;font:inherit';
+  }
+  document.body.append(panel);
+  const status = message => {
+    state.opened = Math.max(0, total() - baseline);
+    panel.querySelector('[data-status]').textContent = message;
+    panel.querySelector('[data-counts]').textContent =
+      `本次开 ${state.opened} 包 · 领取 ${state.claimed} 项 · 升级 ${state.upgrades} 次`;
+  };
+  const wait = async (test, label, timeout = 15000) => {
+    const end = Date.now() + timeout;
+    while (state.running && Date.now() < end) {
+      if (test()) return true;
+      await sleep(100);
+    }
+    if (!state.running) return false;
+    throw new Error(`${label}超时，已停止，请查看页面。`);
+  };
+  const click = el => {
+    if (!state.running || !ready(el)) throw new Error('目标按钮暂不可用，已停止。');
+    el.click();
+  };
+  const settleHome = async () => {
+    if (!await wait(() => visible($('#homeView')) && ready($('#pouch')),
+      '返回主页')) return false;
+    // Selecting a tray pack animates the existing DOM; visibility alone is insufficient.
+    await sleep(800);
+    return state.running;
+  };
+  const resultSignature = () => $('#resultView')?.textContent;
+  const claimLabel = el => [...el.childNodes].filter(node => node.nodeType === 3)
+    .map(node => node.textContent).join('').trim();
+
+  async function step() {
+    const upgrade = $('#levelDialogOk');
+    if (ready(upgrade)) {
+      status('关闭升级提醒');
+      click(upgrade);
+      state.upgrades++;
+      await wait(() => !visible(upgrade), '关闭升级提醒');
+      return true;
+    }
+    if (visible($('#dialog'))) {
+      if ($('#dialogTitle')?.textContent.includes('同名之缘')) {
+        skipCurrent = true;
+        status('跳过需要名字的卡包');
+        document.dispatchEvent(new KeyboardEvent('keydown', {
+          key: 'Escape', code: 'Escape', bubbles: true
+        }));
+        await wait(() => !visible($('#dialog')), '关闭名字输入框');
+        return true;
+      }
+      throw new Error('遇到需要手动处理的弹窗，已停止。');
+    }
+    if (visible($('#resultView'))) {
+      const next = $('#againButton');
+      if (!await wait(() => ready(next) || ready($('#levelDialogOk')),
+        '显示下一步按钮')) return true;
+      if (ready($('#levelDialogOk'))) return true;
+      const label = next.textContent.trim();
+      if (!['下一张', '下一包'].includes(label)) {
+        throw new Error(`未识别的操作“${label}”，已停止。`);
+      }
+      const before = resultSignature();
+      status(label);
+      click(next);
+      await wait(() => visible($('#homeView')) || ready($('#levelDialogOk')) ||
+        resultSignature() !== before, label);
+      if (visible($('#homeView'))) await settleHome();
+      return true;
+    }
+    if (visible($('#marketView'))) {
+      const claim = [...document.querySelectorAll(
+        '#marketFree button[data-free], #baseOffer button[data-base], #marketGrid button[data-claim]'
+      )].find(el => ready(el) && /^(免费领取|领取)$/.test(claimLabel(el)));
+      if (claim) {
+        status('领取免费卡包');
+        click(claim);
+        const confirmed = await wait(() => !claim.isConnected || claim.disabled ||
+          !/^(免费领取|领取)$/.test(claimLabel(claim)), '领取免费卡包');
+        if (confirmed) {
+          state.claimed++;
+          emptyMarketBadge = null;
+        }
+      } else {
+        lastMarketCheck = Date.now();
+        emptyMarketBadge = number($('#marketButton'));
+        click($('#homeButton'));
+        await settleHome();
+      }
+      return true;
+    }
+    if (visible($('#homeView'))) {
+      const badge = number($('#marketButton'));
+      if (badge > 0 && badge !== emptyMarketBadge && Date.now() - lastMarketCheck > 3000) {
+        status('检查市场免费卡包');
+        click($('#marketButton'));
+        await wait(() => visible($('#marketView')) || ready($('#levelDialogOk')),
+          '进入市场');
+        return true;
+      }
+      const packs = [...document.querySelectorAll('#tray button[data-pack]')];
+      const safe = packs.find(el => !namesake(el.dataset.pack) && number(el) > 0);
+      if (!pendingSelection && safe) {
+        pendingSelection = safe.dataset.pack;
+        const key = pendingSelection;
+        const beforeCount = number(safe);
+        status(`选择${safe.getAttribute('aria-label')}`);
+        // The tray scrolls horizontally. Bring the chosen pack into view before clicking.
+        safe.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+        await sleep(100);
+        click(safe);
+        if (!await wait(() => {
+          const remaining = [...document.querySelectorAll('#tray button[data-pack]')]
+            .find(el => el.dataset.pack === key);
+          return !remaining || number(remaining) < beforeCount;
+        }, '切换卡包')) return true;
+        if (!await settleHome()) return true;
+        await wait(() => !$('#packWrap').getAnimations({ subtree: true }).some(animation =>
+          animation.playState === 'running' &&
+          animation.effect?.getTiming().iterations !== Infinity), '选包动画');
+        skipCurrent = false;
+        return true;
+      }
+      if (number($('#pileCount')) > 0 && !skipCurrent) {
+        status('正在开包');
+        click($('#pouch'));
+        const opened = await wait(() => visible($('#resultView')) ||
+          visible($('#dialog')) || ready($('#levelDialogOk')), '开包动画');
+        if (opened) pendingSelection = null;
+        return true;
+      }
+      if (safe) {
+        pendingSelection = null;
+        skipCurrent = false;
+        return true;
+      }
+      status('可直接打开的卡包已处理完；名字包保留。');
+      return false;
+    }
+    await wait(() => visible($('#homeView')) || visible($('#resultView')) ||
+      visible($('#marketView')) || visible($('#dialog')) || ready($('#levelDialogOk')),
+      '页面切换');
+    return true;
+  }
+
+  const stop = () => {
+    state.running = false;
+    status('已停止');
+  };
+  async function start() {
+    if (state.busy) return;
+    baseline = total();
+    Object.assign(state, { running: true, busy: true, opened: 0, claimed: 0, upgrades: 0 });
+    pendingSelection = null;
+    skipCurrent = false;
+    lastMarketCheck = 0;
+    status('运行中');
+    try {
+      while (state.running && await step()) await sleep(200);
+    } catch (error) {
+      status(error.message);
+      console.error('[自动开包]', error);
+    } finally {
+      state.running = false;
+      state.busy = false;
+      status(panel.querySelector('[data-status]').textContent);
+    }
+  }
+  panel.querySelector('[data-start]').addEventListener('click', start);
+  panel.querySelector('[data-stop]').addEventListener('click', stop);
+  window.cardsAuto = { start, stop, state, show: () => { panel.hidden = false; } };
+  baseline = total();
+  status('准备就绪，点击开始');
+})();
