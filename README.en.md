@@ -9,6 +9,7 @@ A small set of browser-console scripts for [100bcards.com](https://100bcards.com
 - `auto-open.js`: baseline version. Claims free market packs, opens packs that can be handled automatically, and skips the name-required “同名之缘包”.
 - `auto-open-with-chests.js`: adds collection of the level chest in the upper-right corner.
 - `auto-open-with-chests-and-name.js`: adds an optional name field. When a name is entered, it attempts to process “同名之缘包”; when the field is empty, those packs are skipped.
+- `auto-open-continuous.js`: builds on the name-enabled version and keeps running; after the current inventory is handled, it checks the market every minute until you click **停止** (Stop).
 
 ## Usage
 
@@ -18,7 +19,7 @@ A small set of browser-console scripts for [100bcards.com](https://100bcards.com
 4. Enter an optional name in the panel, then click **开始** (Start).
 5. Click **停止** (Stop) when you want to end the run.
 
-Run only one version on a page at a time. Stop the current script before switching versions, then refresh the page or run the new script.
+Run only one version on a page at a time. Stop the current script before switching versions, then refresh the page or run the new script. The continuous version keeps running until you click **停止** (Stop) or it encounters an unrecognized page state.
 
 ## Boundaries
 
