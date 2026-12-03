@@ -2,27 +2,33 @@
 
 # 100bcards Auto Pack Opener and Catalog Helper
 
-An auto pack opener and catalog search/sorting helper for [100bcards.com](https://100bcards.com/). Use the Chrome / Edge extension on desktop, or the userscript through Tampermonkey on mobile Edge. Both distributions share the same source; pasting a Console script is not required.
+An auto pack opener and catalog search/sorting helper for [100bcards.com](https://100bcards.com/). **We recommend the Tampermonkey userscript on desktop Chrome / Edge and mobile Edge.** Install it once and let the userscript manager check for updates instead of repeatedly downloading, extracting, and reloading an extension. A manually loaded Chrome / Edge extension remains available as an optional alternative. Both distributions share the same source; pasting a Console script is not required.
+
+## Recommended: Tampermonkey userscript
+
+1. Install [Tampermonkey for Chrome](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) or [Tampermonkey for Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd).
+2. Open the [100bcards helper install link](https://raw.githubusercontent.com/TriumphHu/100bcards-auto/main/userscript/100bcards-helper.user.js) and confirm installation in Tampermonkey.
+3. Refresh `https://100bcards.com/`. The **自动开包** panel will appear.
+
+Tampermonkey checks the script's update URL for new versions. After an update is installed, refresh the game page to run it. See the [userscript guide](userscript/README.md) for full instructions and mobile Edge setup.
+
+If you prefer a browser extension, see [Optional: manually install the extension](#optional-manual-extension-installation). Do not enable both the extension and userscript on the same page.
 
 ## Files
 
 - `extension/`: the complete extension. See [installation and usage](extension/README.md) (Chinese).
 - `extension/auto-open.js`: the auto opener, loaded by the extension.
 - `extension/content.js`: catalog search and sorting, loaded by the extension.
-- `userscript/100bcards-helper.user.js`: a self-contained userscript targeting Tampermonkey / Violentmonkey. See [mobile installation](userscript/README.md) (Chinese).
+- `userscript/100bcards-helper.user.js`: a self-contained userscript targeting Tampermonkey / Violentmonkey. See the [installation and update guide](userscript/README.md) (Chinese).
 - `scripts/build-userscript.cjs`: generates the userscript from the extension sources without additional build dependencies.
 
-## Desktop extension installation
+## Optional: manual extension installation
 
 We recommend downloading `100bcards-auto-extension-v1.2.3.zip` from the [latest GitHub Release](https://github.com/TriumphHu/100bcards-auto/releases/latest). Extract it, enable Developer mode at `chrome://extensions/` in Chrome or `edge://extensions/` in Edge, click **Load unpacked**, and select the extracted folder that directly contains `manifest.json`. Then refresh the game. The Release ZIP contains only the ready-to-load extension; **Code → Download ZIP** remains available for the full source repository.
 
 If an older extension is installed, remove it in the extension manager before loading the newly extracted folder. **Reload** only rereads the folder already loaded by the browser; it does not download new files from GitHub. For future updates, download the latest Release, extract it to a fixed folder, reload the extension, and refresh the game. Refreshing also ends any previously pasted Console script; use the extension afterward. Game progress is stored by the website, so removing the extension does not erase the game save.
 
-## Mobile Edge userscript
-
-Install Tampermonkey in mobile Edge, follow its instructions to allow userscripts, then open the [userscript installation URL](https://raw.githubusercontent.com/TriumphHu/100bcards-auto/main/userscript/100bcards-helper.user.js). See the [userscript guide](userscript/README.md) for details and a manual installation fallback.
-
-On narrow screens, the opener starts collapsed. Tap its title to expand/collapse, or drag the title to move the panel within the viewport. Enable either the extension or the userscript on a page, not both.
+On narrow screens, the opener starts collapsed. Tap its title to expand/collapse, or drag the title to move the panel within the viewport. The panel can also be dragged on desktop.
 
 ## Catalog search and sorting
 

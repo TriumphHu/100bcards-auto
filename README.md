@@ -2,27 +2,33 @@
 
 # 100bcards 自动开包与图鉴助手
 
-这是运行在 [100bcards.com](https://100bcards.com/) 的自动开包与图鉴搜索、排序助手。电脑可使用 Chrome / Edge 扩展，手机 Edge 可通过 Tampermonkey 运行用户脚本；两种方式共用同一份功能源码，无需粘贴 Console 脚本。
+这是运行在 [100bcards.com](https://100bcards.com/) 的自动开包与图鉴搜索、排序助手。**推荐电脑 Chrome / Edge 和手机 Edge 都使用 Tampermonkey 用户脚本**：安装一次即可，后续由脚本管理器检查更新，无需反复下载、解压并重新加载扩展。也提供手动安装的 Chrome / Edge 扩展作为可选方案。两种方式共用同一份功能源码，无需粘贴 Console 脚本。
+
+## 推荐安装：Tampermonkey 用户脚本
+
+1. 在 Chrome 安装 [Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)，或在 Edge 安装 [Tampermonkey](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd)。
+2. 打开[100bcards 助手安装链接](https://raw.githubusercontent.com/TriumphHu/100bcards-auto/main/userscript/100bcards-helper.user.js)，在 Tampermonkey 页面确认安装。
+3. 刷新 `https://100bcards.com/`，页面出现“自动开包”面板后即可使用。
+
+Tampermonkey 会根据脚本内的更新地址检查新版；安装新版后刷新游戏页面即可运行更新后的脚本。完整步骤及手机 Edge 设置见[用户脚本说明](userscript/README.md)。
+
+如需使用浏览器扩展，请看下方的[可选：手动安装扩展](#可选手动安装扩展)。同一页面不要同时启用扩展和用户脚本。
 
 ## 文件
 
 - `extension/`：完整扩展，安装与使用见 [扩展说明](extension/README.md)。
 - `extension/auto-open.js`：自动开包实现，由扩展自动加载。
 - `extension/content.js`：图鉴搜索与排序实现，由扩展自动加载。
-- `userscript/100bcards-helper.user.js`：包含全部功能和样式的单文件用户脚本，目标兼容 Tampermonkey / Violentmonkey，见 [手机安装说明](userscript/README.md)。
+- `userscript/100bcards-helper.user.js`：包含全部功能和样式的单文件用户脚本，目标兼容 Tampermonkey / Violentmonkey，见 [安装与更新说明](userscript/README.md)。
 - `scripts/build-userscript.cjs`：从扩展源码生成用户脚本，无额外构建依赖。
 
-## 电脑扩展安装
+## 可选：手动安装扩展
 
 建议从 [GitHub 最新 Release](https://github.com/TriumphHu/100bcards-auto/releases/latest) 下载 `100bcards-auto-extension-v1.2.3.zip`。解压后，在 Chrome 的 `chrome://extensions/` 或 Edge 的 `edge://extensions/` 开启开发者模式，点击“加载已解压的扩展程序”，选择解压出来且里面直接包含 `manifest.json` 的文件夹。刷新游戏页面后即可使用。Release 压缩包只包含可加载的扩展文件；也可以在 Code → Download ZIP 下载整个源码仓库。
 
 如果目前安装的是旧版扩展，先在扩展管理页移除旧扩展，再从新解压的文件夹加载；单击旧扩展的“重新加载”只会重新读取原文件夹，不会下载 GitHub 上的新版本。以后更新时，下载最新 Release 并解压到固定文件夹后，在扩展管理页重新加载该扩展，再刷新游戏页面。刷新也会结束之前的 Console 脚本，之后只运行扩展即可。游戏进度保存在网站数据中，移除扩展不会删除游戏存档。
 
-## 手机 Edge 用户脚本
-
-在手机 Edge 中安装 Tampermonkey，按其提示允许用户脚本执行，再打开 [用户脚本安装地址](https://raw.githubusercontent.com/TriumphHu/100bcards-auto/main/userscript/100bcards-helper.user.js) 确认安装。详细步骤及未弹出安装页时的处理见 [用户脚本说明](userscript/README.md)。
-
-手机端开包面板默认折叠，轻点标题展开，拖动标题可移动面板；拖动范围限制在屏幕内。扩展版与用户脚本版只选一种运行，同一页面不要同时启用。
+手机端开包面板默认折叠，轻点标题展开，拖动标题可移动面板；拖动范围限制在屏幕内。电脑和手机上的面板均可拖动。
 
 ## 图鉴搜索与排序
 
