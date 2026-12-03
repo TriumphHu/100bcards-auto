@@ -8,18 +8,29 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const tools = '#cards-catalog-tools';
 
-async function openFixture(browser) {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  const html = await fs.readFile(path.join(__dirname, 'fixtures/catalog.html'), 'utf8');
-  await page.route('https://100bcards.com/**', route => route.fulfill({ contentType: 'text/html', body: html }));
-  await page.goto('https://100bcards.com/');
+async function installExtension(page) {
   await page.addStyleTag({ path: path.join(root, 'extension/content.css') });
   const manifest = JSON.parse(await fs.readFile(path.join(root, 'extension/manifest.json'), 'utf8'));
   for (const script of manifest.content_scripts[0].js) {
     await page.addScriptTag({ path: path.join(root, 'extension', script) });
   }
   await page.locator(tools).waitFor();
+}
+
+async function openFixture(browser, { recordCount = 47, storageFailure = false } = {}) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  let html = await fs.readFile(path.join(__dirname, 'fixtures/catalog.html'), 'utf8');
+  if (recordCount !== 47) html = html.replace('length: 47', `length: ${recordCount}`);
+  await page.route('https://100bcards.com/**', route => route.fulfill({ contentType: 'text/html', body: html }));
+  await page.goto('https://100bcards.com/');
+  if (storageFailure) {
+    await page.evaluate(() => Object.defineProperty(window, 'indexedDB', {
+      configurable: true,
+      value: { open() { throw new DOMException('Storage unavailable', 'SecurityError'); } }
+    }));
+  }
+  await installExtension(page);
   return { context, page };
 }
 
@@ -28,8 +39,13 @@ async function buildIndex(page) {
   await page.waitForFunction(() => {
     const tools = document.querySelector('#cards-catalog-tools');
     const status = document.querySelector('#cards-catalog-tools [data-status]');
-    return tools?.getAttribute('aria-busy') === 'false' && /已读取/.test(status.textContent);
-  }, undefined, { timeout: 30_000 });
+    return tools?.getAttribute('aria-busy') === 'false' && /已读取 \d+ 张/.test(status.textContent);
+  }, undefined, { timeout: 60_000 });
+}
+
+async function waitForIdle(page) {
+  await page.waitForFunction(() => document.querySelector('#cards-catalog-tools')?.getAttribute('aria-busy') === 'false',
+    undefined, { timeout: 30_000 });
 }
 
 async function visibleKeys(page) {
@@ -116,7 +132,8 @@ test('catalog enhancement uses native pagination, details and favorites', { time
     assert.equal(await page.locator('#binderPager [data-page="1"]').isEnabled(), true);
     assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 0);
     await buildIndex(page);
-    assert.equal(await page.evaluate(() => new Set(window.fixture.events.detail).size), 47);
+    assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 0,
+      'the fast index must not open card details');
     assert.ok(await page.evaluate(() => window.fixture.events.pager) > 0);
     assert.deepEqual(await allKeys(page), await page.evaluate(() => window.fixture.records.map(record => record.key)));
   });
@@ -137,6 +154,12 @@ test('catalog enhancement uses native pagination, details and favorites', { time
     const records = await page.evaluate(() => window.fixture.records);
     const byKey = new Map(records.map(record => [record.key, record]));
     const fields = ['score', 'tier', 'age', ...Array.from({ length: 6 }, (_, i) => `attribute-${i}`)];
+    await page.locator(`${tools} [data-sort]`).selectOption('attribute-0');
+    await page.waitForFunction(count => new Set(window.fixture.events.detail).size === count,
+      records.length, { timeout: 60_000 });
+    await waitForIdle(page);
+    assert.equal(await page.evaluate(() => window.fixture.events.detail.length), records.length,
+      'choosing an attribute sort should enrich each card once');
     for (const field of fields) {
       for (const direction of ['asc', 'desc']) {
         await page.locator(`${tools} [data-sort]`).selectOption(field);
@@ -155,12 +178,16 @@ test('catalog enhancement uses native pagination, details and favorites', { time
 
   await t.test('retains native tier and favorites filters and native card actions', async () => {
     await page.locator('#tierFilter [data-tier="0"]').click();
+    await page.locator('#tierFilter [data-tier="2"]').click();
     await page.locator('#favoritesTab').click();
-    const expected = await page.evaluate(() => window.fixture.records.filter(record => record.tier === 0 && record.favorite).map(record => record.key));
+    const expected = await page.evaluate(() => window.fixture.records
+      .filter(record => [0, 2].includes(record.tier) && record.favorite).map(record => record.key));
     assert.deepEqual(new Set(await allKeys(page)), new Set(expected));
     await buildIndex(page);
     assert.equal(await page.locator('#favoritesTab').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#tierFilter [data-tier="0"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#tierFilter [data-tier="2"]').getAttribute('aria-pressed'), 'true');
+    assert.match(await page.locator(`${tools} [data-status]`).textContent(), /已读取 47 张/);
     assert.deepEqual(new Set(await allKeys(page)), new Set(expected));
     const key = (await visibleKeys(page))[0];
     const before = await page.evaluate(() => window.fixture.events.detail.length);
@@ -188,6 +215,12 @@ test('catalog enhancement uses native pagination, details and favorites', { time
     assert.deepEqual(await allKeys(page), ['999:720']);
     await page.locator(`${tools} [data-search]`).fill('');
     assert.equal((await allKeys(page)).length, 48);
+    await page.evaluate(() => window.fixture.removeRecord('999:720'));
+    await buildIndex(page);
+    assert.match(await page.locator(`${tools} [data-status]`).textContent(), /已读取 47 张/);
+    await page.locator(`${tools} [data-search]`).fill('新增卡片');
+    assert.deepEqual(await visibleKeys(page), []);
+    await page.locator(`${tools} [data-search]`).fill('');
     assert.deepEqual(errors, []);
   });
 
@@ -221,5 +254,75 @@ test('catalog enhancement uses native pagination, details and favorites', { time
     const after = await page.locator(`#binderList [data-favorite="${key}"]`).getAttribute('aria-pressed');
     assert.equal(after, before === 'true' ? 'false' : 'true');
     assert.deepEqual(errors, []);
+  });
+});
+
+test('catalog indexes large collections quickly and resumes attribute enrichment', { timeout: 90_000 }, async t => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  t.after(() => browser.close());
+
+  await t.test('builds a 1000-card base index without opening any details', async () => {
+    const { context, page } = await openFixture(browser, { recordCount: 1_000 });
+    try {
+      await page.evaluate(() => { window.fixture.records[46].score = null; });
+      await buildIndex(page);
+      assert.match(await page.locator(`${tools} [data-status]`).textContent(), /已读取 1000 张/);
+      assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 0);
+      assert.equal(await page.evaluate(() => window.fixture.events.pager), 49);
+    } finally {
+      await context.close();
+    }
+  });
+
+  await t.test('cancels after committed cards, resumes without duplicates, and survives reload', async () => {
+    const { context, page } = await openFixture(browser);
+    try {
+      await buildIndex(page);
+      const count = await page.evaluate(() => window.fixture.records.length);
+      await page.evaluate(() => {
+        const status = document.querySelector('#cards-catalog-tools [data-status]');
+        const cancelAfterCheckpoint = new MutationObserver(() => {
+          const match = status.textContent.match(/正在补全六项属性 · 已提交 (\d+) \/ 47 张/);
+          if (match && Number(match[1]) >= 5) {
+            cancelAfterCheckpoint.disconnect();
+            document.querySelector('#cards-catalog-tools [data-build]').click();
+          }
+        });
+        cancelAfterCheckpoint.observe(status, { childList: true, characterData: true, subtree: true });
+        document.querySelector('#cards-catalog-tools [data-enrich]').click();
+      });
+      await waitForIdle(page);
+      const partial = await page.evaluate(() => window.fixture.events.detail.length);
+      assert.ok(partial > 0 && partial < count, `expected a partial checkpoint, got ${partial}/${count}`);
+
+      await page.locator(`${tools} [data-enrich]`).click();
+      await page.waitForFunction(count => document.querySelector('#cards-catalog-tools')?.getAttribute('aria-busy') === 'false' &&
+        new Set(window.fixture.events.detail).size === count, count, { timeout: 60_000 });
+      const resumed = await page.evaluate(() => window.fixture.events.detail);
+      assert.equal(resumed.length, count, 'resuming should visit only cards not already checkpointed');
+      assert.equal(new Set(resumed).size, count, 'each card detail should be opened exactly once');
+
+      await page.reload();
+      await installExtension(page);
+      await buildIndex(page);
+      assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 0);
+      await page.locator(`${tools} [data-sort]`).selectOption('attribute-0');
+      assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 0,
+        'a completed attribute index should be reused after reload');
+    } finally {
+      await context.close();
+    }
+  });
+
+  await t.test('finishes the in-memory scan when IndexedDB is unavailable', async () => {
+    const { context, page } = await openFixture(browser, { storageFailure: true });
+    try {
+      await buildIndex(page);
+      assert.match(await page.locator(`${tools} [data-status]`).textContent(), /已读取 47 张/);
+      assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 0);
+      assert.deepEqual(await page.evaluate(() => window.fixture.events.pager), 2);
+    } finally {
+      await context.close();
+    }
   });
 });

@@ -231,6 +231,11 @@
           records.unshift({ key: '999:720', name: '新增卡片', tier: 4, age: 720,
             score: 999, attributes: [99, 98, 97, 96, 95, 94], favorite: true });
           renderBinder();
+        },
+        removeRecord(key) {
+          const index = records.findIndex(record => record.key === key);
+          if (index >= 0) records.splice(index, 1);
+          renderBinder();
         }
       };
       renderHome();

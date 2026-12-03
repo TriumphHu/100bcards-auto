@@ -167,7 +167,9 @@ test('userscript works with touch input and a narrow viewport', { timeout: 60_00
       assert.deepEqual(during, { running: false, scanning: 'true' });
       await page.waitForFunction(() => document.querySelector('#cards-catalog-tools').getAttribute('aria-busy') === 'false' &&
         /已读取 47 张/.test(document.querySelector('#cards-catalog-tools [data-status]').textContent));
-      assert.deepEqual(await page.evaluate(() => [...new Set(window.fixture.events.detailAutoBusy)]), [false]);
+      assert.deepEqual(await page.evaluate(() => [...new Set(window.fixture.events.detailAutoBusy)]), []);
+      assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 0,
+        'the userscript base index must not open card details');
       await page.locator(`${tools} [data-search]`).fill('跨页目标');
       assert.deepEqual(await page.locator('#binderList [data-person]').evaluateAll(nodes => nodes.map(node => node.dataset.person)), ['45:372']);
       await page.locator(`${tools} [data-search]`).fill('');
@@ -177,6 +179,11 @@ test('userscript works with touch input and a narrow viewport', { timeout: 60_00
         window.fixture.records.find(record => record.key === node.dataset.person).score));
       assert.equal(scores[0], 100);
       assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
+      await page.locator(`${tools} [data-sort]`).selectOption('attribute-0');
+      await page.waitForFunction(() => document.querySelector('#cards-catalog-tools').getAttribute('aria-busy') === 'false' &&
+        new Set(window.fixture.events.detail).size === 47, undefined, { timeout: 60_000 });
+      assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 47,
+        'attribute sorting should enrich each card once in the userscript');
       assert.deepEqual(errors, []);
     } finally {
       await context.close();

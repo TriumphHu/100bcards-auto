@@ -13,6 +13,7 @@
 #cards-catalog-tools *, .cards-catalog-pager * { box-sizing: border-box; }
 #cards-catalog-tools .cards-catalog-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;

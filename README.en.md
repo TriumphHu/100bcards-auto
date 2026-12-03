@@ -26,9 +26,9 @@ On narrow screens, the opener starts collapsed. Tap its title to expand/collapse
 
 ## Catalog search and sorting
 
-Open the catalog and click **读取全部卡片** (Read all cards). Search matches complete or partial names across all indexed pages. Sorting supports total score, rarity, age, and all six attributes: physique, intelligence, happiness, fame, appearance, and luck. Ascending/descending order, native favorites and rarity filters are supported.
+Open the catalog and click **建立基础索引** (Build base index). The fast pass reads names, total scores, rarity, and age without opening person details, so cross-page search and common sorting become available quickly. Only cards already collected in this browser profile are searchable; native favorites and rarity filters continue to apply.
 
-The original catalog renders one page at a time, and the six attributes appear only in person details. The first scan reads each page and its details; it shows progress and can be canceled. Re-scan after collecting new cards or refreshing the page. Only cards already collected in this browser profile are searchable.
+Selecting one of the six attributes (physique, intelligence, happiness, fame, appearance, or luck) automatically starts **补全六项属性** (Enrich six attributes), or you can click that button directly. Enrichment can be canceled. Completed cards are stored in the site's local IndexedDB, so a later scan after canceling or refreshing resumes the saved progress. Rebuild the base index after collecting or removing cards to synchronize the list.
 
 ## Auto opener usage
 

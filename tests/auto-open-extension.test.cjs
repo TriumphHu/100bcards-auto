@@ -126,8 +126,9 @@ test('integrated auto opener and catalog share the extension safely', { timeout:
       assert.equal(during.detailCount, 0, 'scan must wait for the previous opener loop to settle');
       await page.waitForFunction(() => document.querySelector('#cards-catalog-tools').getAttribute('aria-busy') === 'false' &&
         /已读取 47 张/.test(document.querySelector('#cards-catalog-tools [data-status]').textContent));
-      assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 47);
-      assert.deepEqual(await page.evaluate(() => [...new Set(window.fixture.events.detailAutoBusy)]), [false]);
+      assert.equal(await page.evaluate(() => window.fixture.events.detail.length), 0,
+        'the fast base index must not open card details');
+      assert.deepEqual(await page.evaluate(() => [...new Set(window.fixture.events.detailAutoBusy)]), []);
       assert.equal(await page.evaluate(() => window.cardsAuto.state.running), false);
       assert.equal(await page.evaluate(() => window.fixture.events.auto.includes('pouch')), false);
       const blocked = await page.evaluate(() => {

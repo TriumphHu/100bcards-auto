@@ -19,7 +19,7 @@
   if (document.getElementById('cards-userscript-style')) return;
   const style = document.createElement('style');
   style.id = 'cards-userscript-style';
-  style.textContent = "#cards-auto-panel:not([open]) { width: auto !important; }\n#cards-auto-panel [data-name] { color: #211332; background: white; }\n#cards-catalog-tools {\n  margin: 16px 0;\n  padding: 16px;\n  border: 1px solid #bcae91;\n  border-radius: 12px;\n  background: #faf3e4;\n  color: #342b21;\n  text-align: left;\n  box-shadow: 0 3px 0 #c7b99e;\n}\n#cards-catalog-tools *, .cards-catalog-pager * { box-sizing: border-box; }\n#cards-catalog-tools .cards-catalog-heading {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 12px;\n}\n#cards-catalog-tools label { display: block; min-width: 0; font-size: 12px; font-weight: 650; }\n#cards-catalog-tools input, #cards-catalog-tools select {\n  display: block;\n  width: 100%;\n  height: 38px;\n  margin-top: 5px;\n  padding: 6px 9px;\n  border: 1px solid #b8a98d;\n  border-radius: 6px;\n  background: #fffdf6;\n  color: #342b21;\n  font: inherit;\n}\n#cards-catalog-tools .cards-catalog-sort { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }\n#cards-catalog-tools button, .cards-catalog-pager button {\n  padding: 8px 12px;\n  border: 1px solid #8d795d;\n  border-radius: 6px;\n  background: #4b3d2f;\n  color: #fff7e9;\n  font: 600 12px/1.3 sans-serif;\n  cursor: pointer;\n}\n#cards-catalog-tools :disabled, .cards-catalog-pager :disabled { opacity: .5; cursor: default; }\n#cards-catalog-tools :focus-visible, .cards-catalog-pager :focus-visible { outline: 3px solid #957039; outline-offset: 3px; }\n#cards-catalog-tools [data-status] { margin: 12px 0 0; font: 12px/1.6 sans-serif; color: #695740; }\n#binderView.cards-catalog-active #binderPager { display: none !important; }\n#binderView.cards-catalog-building #binderList, #binderView.cards-catalog-building #binderPager { visibility: hidden; }\n#binderView.cards-catalog-building .binder-tabs, #binderView.cards-catalog-building #tierFilter { opacity: .5; }\n#binderView.cards-catalog-active .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }\n#binderView.cards-catalog-active .cards-catalog-value { color: #784d17; margin-top: 5px; font-weight: 700; }\n.cards-catalog-pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 20px 0; color: #493b2a; font: 13px sans-serif; }\n.cards-catalog-pager[hidden] { display: none; }\n@media (max-width: 600px) {\n  #cards-auto-panel {\n    top: auto !important;\n    bottom: max(12px, env(safe-area-inset-bottom));\n    max-height: calc(100dvh - 24px);\n    overflow-y: auto;\n  }\n  #cards-auto-panel[data-dragged] {\n    top: var(--cards-panel-top) !important;\n    left: var(--cards-panel-left);\n    right: auto !important;\n    bottom: auto;\n  }\n  #cards-auto-panel summary { min-height: 44px; line-height: 44px; touch-action: none; user-select: none; }\n  #cards-auto-panel button, #cards-auto-panel input { min-height: 44px; }\n  #cards-auto-panel input { font-size: 16px; }\n  #cards-catalog-tools .cards-catalog-heading { flex-wrap: wrap; }\n  #cards-catalog-tools input, #cards-catalog-tools select { min-height: 44px; font-size: 16px; }\n  #cards-catalog-tools button, .cards-catalog-pager button { min-height: 44px; }\n  .cards-catalog-pager { flex-wrap: wrap; gap: 10px; }\n}\n@media (max-width: 360px) {\n  #cards-catalog-tools { padding: 12px; }\n  #cards-catalog-tools .cards-catalog-sort { grid-template-columns: 1fr; }\n}";
+  style.textContent = "#cards-auto-panel:not([open]) { width: auto !important; }\n#cards-auto-panel [data-name] { color: #211332; background: white; }\n#cards-catalog-tools {\n  margin: 16px 0;\n  padding: 16px;\n  border: 1px solid #bcae91;\n  border-radius: 12px;\n  background: #faf3e4;\n  color: #342b21;\n  text-align: left;\n  box-shadow: 0 3px 0 #c7b99e;\n}\n#cards-catalog-tools *, .cards-catalog-pager * { box-sizing: border-box; }\n#cards-catalog-tools .cards-catalog-heading {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 12px;\n}\n#cards-catalog-tools label { display: block; min-width: 0; font-size: 12px; font-weight: 650; }\n#cards-catalog-tools input, #cards-catalog-tools select {\n  display: block;\n  width: 100%;\n  height: 38px;\n  margin-top: 5px;\n  padding: 6px 9px;\n  border: 1px solid #b8a98d;\n  border-radius: 6px;\n  background: #fffdf6;\n  color: #342b21;\n  font: inherit;\n}\n#cards-catalog-tools .cards-catalog-sort { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }\n#cards-catalog-tools button, .cards-catalog-pager button {\n  padding: 8px 12px;\n  border: 1px solid #8d795d;\n  border-radius: 6px;\n  background: #4b3d2f;\n  color: #fff7e9;\n  font: 600 12px/1.3 sans-serif;\n  cursor: pointer;\n}\n#cards-catalog-tools :disabled, .cards-catalog-pager :disabled { opacity: .5; cursor: default; }\n#cards-catalog-tools :focus-visible, .cards-catalog-pager :focus-visible { outline: 3px solid #957039; outline-offset: 3px; }\n#cards-catalog-tools [data-status] { margin: 12px 0 0; font: 12px/1.6 sans-serif; color: #695740; }\n#binderView.cards-catalog-active #binderPager { display: none !important; }\n#binderView.cards-catalog-building #binderList, #binderView.cards-catalog-building #binderPager { visibility: hidden; }\n#binderView.cards-catalog-building .binder-tabs, #binderView.cards-catalog-building #tierFilter { opacity: .5; }\n#binderView.cards-catalog-active .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }\n#binderView.cards-catalog-active .cards-catalog-value { color: #784d17; margin-top: 5px; font-weight: 700; }\n.cards-catalog-pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 20px 0; color: #493b2a; font: 13px sans-serif; }\n.cards-catalog-pager[hidden] { display: none; }\n@media (max-width: 600px) {\n  #cards-auto-panel {\n    top: auto !important;\n    bottom: max(12px, env(safe-area-inset-bottom));\n    max-height: calc(100dvh - 24px);\n    overflow-y: auto;\n  }\n  #cards-auto-panel[data-dragged] {\n    top: var(--cards-panel-top) !important;\n    left: var(--cards-panel-left);\n    right: auto !important;\n    bottom: auto;\n  }\n  #cards-auto-panel summary { min-height: 44px; line-height: 44px; touch-action: none; user-select: none; }\n  #cards-auto-panel button, #cards-auto-panel input { min-height: 44px; }\n  #cards-auto-panel input { font-size: 16px; }\n  #cards-catalog-tools .cards-catalog-heading { flex-wrap: wrap; }\n  #cards-catalog-tools input, #cards-catalog-tools select { min-height: 44px; font-size: 16px; }\n  #cards-catalog-tools button, .cards-catalog-pager button { min-height: 44px; }\n  .cards-catalog-pager { flex-wrap: wrap; gap: 10px; }\n}\n@media (max-width: 360px) {\n  #cards-catalog-tools { padding: 12px; }\n  #cards-catalog-tools .cards-catalog-sort { grid-template-columns: 1fr; }\n}";
   (document.head || document.documentElement).append(style);
 })();
 
@@ -444,13 +444,17 @@ window.cardsAutoUserscriptVersion = "1.2.2";
   const attributes = ['体质', '智力', '幸福', '名气', '相貌', '运气'];
   const tiers = ['N', 'R', 'SR', 'SSR', 'UR'];
   const pageSize = 20;
+  const cacheSchema = 1;
+  const cacheBatchSize = 5;
+  const cacheDatabaseName = '100bcards-catalog-index';
   const tools = document.createElement('section');
   tools.id = 'cards-catalog-tools';
   tools.setAttribute('aria-label', '图鉴搜索与排序');
   tools.setAttribute('aria-busy', 'false');
   tools.innerHTML = `
     <div class="cards-catalog-heading"><strong>图鉴助手</strong>
-      <button type="button" data-build>读取全部卡片</button></div>
+      <button type="button" data-build>建立基础索引</button>
+      <button type="button" data-enrich disabled>补全六项属性</button></div>
     <label class="cards-catalog-search">按名字搜索
       <input type="search" data-search placeholder="输入完整名字或部分名字" autocomplete="off" disabled>
     </label>
@@ -464,7 +468,7 @@ window.cardsAutoUserscriptVersion = "1.2.2";
         <option value="desc">从高到低 / 最新优先</option><option value="asc">从低到高 / 最早优先</option>
       </select></label>
     </div>
-    <p data-status role="status" aria-live="polite">先读取全部卡片，即可跨页搜索和排序。首次读取需要一些时间。</p>`;
+    <p data-status role="status" aria-live="polite">先建立基础索引以启用搜索；六项属性可随后补全，也可在取消或刷新后继续。</p>`;
   list.before(tools);
 
   const pager = document.createElement('nav');
@@ -479,6 +483,7 @@ window.cardsAutoUserscriptVersion = "1.2.2";
   const sort = tools.querySelector('[data-sort]');
   const direction = tools.querySelector('[data-direction]');
   const build = tools.querySelector('[data-build]');
+  const enrich = tools.querySelector('[data-enrich]');
   const status = tools.querySelector('[data-status]');
   let records = [];
   let active = false;
@@ -488,6 +493,9 @@ window.cardsAutoUserscriptVersion = "1.2.2";
   let sourceCount = '';
   let lastOpenedKey = null;
   let renderTimer = null;
+  let databasePromise = null;
+  let cacheAvailable = true;
+  let cacheWarning = '';
   window.cardsCatalog = { get busy() { return building; } };
 
   const numeric = text => {
@@ -497,7 +505,8 @@ window.cardsAutoUserscriptVersion = "1.2.2";
   };
   const normalize = text => text.normalize('NFKC').trim().toLocaleLowerCase();
   const nativeCount = () => document.querySelector('#binderCount')?.textContent.match(/[\d,]+/)?.[0] || '';
-  const selectedTier = () => document.querySelector('#tierFilter [aria-pressed="true"]')?.dataset.tier;
+  const selectedTiers = () => [...document.querySelectorAll('#tierFilter [aria-pressed="true"]')]
+    .map(button => Number(button.dataset.tier));
   const favoritesOnly = () => document.querySelector('#favoritesTab')?.getAttribute('aria-pressed') === 'true';
   const observe = () => observer.observe(binder, {
     childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed']
@@ -505,6 +514,99 @@ window.cardsAutoUserscriptVersion = "1.2.2";
   const setControls = enabled => {
     for (const control of [search, sort, direction]) control.disabled = !enabled;
   };
+
+  function openCache() {
+    if (!window.indexedDB) return Promise.reject(new Error('IndexedDB is unavailable'));
+    if (!databasePromise) {
+      const pending = new Promise((resolve, reject) => {
+        const request = indexedDB.open(cacheDatabaseName, cacheSchema);
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains('cards')) {
+            request.result.createObjectStore('cards', { keyPath: 'key' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error('IndexedDB open is blocked'));
+      });
+      databasePromise = pending;
+      pending.catch(() => {
+        if (databasePromise === pending) databasePromise = null;
+      });
+    }
+    return databasePromise;
+  }
+
+  function storedRecord(record) {
+    return {
+      schema: cacheSchema, key: record.key, name: record.name, recent: record.recent,
+      score: record.score, tier: record.tier, age: record.age, favorite: record.favorite,
+      attributes: record.attributes, attributesComplete: record.attributesComplete === true
+    };
+  }
+
+  async function readCache() {
+    const database = await openCache();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction('cards', 'readonly');
+      const request = transaction.objectStore('cards').getAll();
+      let result = [];
+      request.onsuccess = () => { result = request.result; };
+      transaction.oncomplete = () => resolve(result);
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error || new Error('Cache read aborted'));
+    });
+  }
+
+  async function writeCache(records) {
+    if (!cacheAvailable || !records.length) return;
+    try {
+      const database = await openCache();
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction('cards', 'readwrite');
+        const store = transaction.objectStore('cards');
+        for (const record of records) store.put(storedRecord(record));
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error || new Error('Cache write aborted'));
+      });
+    } catch {
+      cacheAvailable = false;
+      cacheWarning = ' · 本地缓存不可用，刷新后无法续读';
+    }
+  }
+
+  async function pruneCache(keys) {
+    if (!cacheAvailable) return;
+    try {
+      const database = await openCache();
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction('cards', 'readwrite');
+        const store = transaction.objectStore('cards');
+        const request = store.openCursor();
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) return;
+          if (!keys.has(cursor.key)) cursor.delete();
+          cursor.continue();
+        };
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error || new Error('Cache cleanup aborted'));
+      });
+    } catch {
+      cacheAvailable = false;
+      cacheWarning = ' · 本地缓存不可用，刷新后无法续读';
+    }
+  }
+
+  const completeAttributeCount = () => records.filter(record => record.attributesComplete).length;
+  const updateEnrichButton = () => {
+    const complete = completeAttributeCount();
+    enrich.disabled = building || !active || records.length === 0 || complete === records.length;
+    enrich.textContent = records.length > 0 && complete === records.length ? '六项属性已补全' : '补全六项属性';
+  };
+  const yieldToPage = () => new Promise(resolve => setTimeout(resolve, 0));
 
   function valueOf(record) {
     if (sort.value.startsWith('attribute-')) return record.attributes[Number(sort.value.slice(10))];
@@ -517,10 +619,10 @@ window.cardsAutoUserscriptVersion = "1.2.2";
     observer.disconnect();
     try {
       const query = normalize(search.value);
-      const tier = selectedTier();
+      const tiersSelected = selectedTiers();
       const favorites = favoritesOnly();
       const matches = records.filter(record => (!query || normalize(record.name).includes(query)) &&
-        (tier === undefined || record.tier === Number(tier)) && (!favorites || record.favorite));
+        (!tiersSelected.length || tiersSelected.includes(record.tier)) && (!favorites || record.favorite));
       matches.sort((a, b) => {
         const av = valueOf(a), bv = valueOf(b);
         if (av === null && bv !== null) return 1;
@@ -555,7 +657,10 @@ window.cardsAutoUserscriptVersion = "1.2.2";
       pager.querySelector('[data-page-step="-1"]').disabled = page === 0;
       pager.querySelector('[data-page-step="1"]').disabled = page === pages - 1;
       const stale = nativeCount() !== sourceCount ? ' · 图鉴有变化，请重新读取' : '';
-      status.textContent = `已读取 ${records.length} 张 · 匹配 ${matches.length} 张${stale}`;
+      const incomplete = records.length - completeAttributeCount();
+      const attributesStatus = incomplete ? ` · 六项属性待补全 ${incomplete} 张` : '';
+      status.textContent = `已读取 ${records.length} 张 · 匹配 ${matches.length} 张${attributesStatus}${stale}${cacheWarning}`;
+      updateEnrichButton();
     } finally {
       observe();
     }
@@ -592,7 +697,7 @@ window.cardsAutoUserscriptVersion = "1.2.2";
       tier: tiers.findIndex(tier => article.classList.contains(tier)),
       age: numeric(entry.dataset.person.split(':')[1]),
       favorite: article.querySelector('[data-favorite]')?.getAttribute('aria-pressed') === 'true',
-      attributes: Array(6).fill(null)
+      attributes: Array(6).fill(null), attributesComplete: false
     };
   }
 
@@ -612,28 +717,27 @@ window.cardsAutoUserscriptVersion = "1.2.2";
     if (binder.hidden) throw new Error('无法返回图鉴。');
   }
 
-  async function buildIndex() {
+  async function runIndex(readDetails) {
     if (building) {
       cancelled = true;
       return;
     }
     if (binder.hidden) return;
     const wasActive = active;
-    const savedTier = selectedTier();
+    const savedTiers = selectedTiers();
     const savedFavorites = favoritesOnly();
     const viewport = document.querySelector('#frame>main');
     const scroll = viewport?.scrollTop || 0;
     building = true;
     cancelled = false;
-    active = false;
     observer.disconnect();
     binder.classList.remove('cards-catalog-active');
     binder.classList.add('cards-catalog-building');
     tools.setAttribute('aria-busy', 'true');
     build.textContent = '取消读取';
+    enrich.disabled = true;
     setControls(false);
     pager.hidden = true;
-    const collected = [];
     let success = false;
     let message = '';
     try {
@@ -646,50 +750,122 @@ window.cardsAutoUserscriptVersion = "1.2.2";
       if (cancelled) throw new Error('已取消读取。');
       if (binder.hidden) throw new Error('已离开图鉴，读取已停止。');
       document.querySelector('#allTab').click();
-      if (savedTier !== undefined) document.querySelector(`#tierFilter [data-tier="${savedTier}"]`).click();
+      for (const tier of selectedTiers()) document.querySelector(`#tierFilter [data-tier="${tier}"]`).click();
+      while (nativePager.querySelector('[data-page="-1"]') && !nativePager.querySelector('[data-page="-1"]').disabled) {
+        nativePager.querySelector('[data-page="-1"]').click();
+      }
+      const cached = new Map();
+      try {
+        for (const item of await readCache()) {
+          if (item.schema === cacheSchema && Array.isArray(item.attributes) && item.attributes.length === 6) {
+            cached.set(item.key, item);
+          }
+        }
+      } catch {
+        cacheAvailable = false;
+        cacheWarning = ' · 本地缓存不可用，刷新后无法续读';
+      }
+      const collected = [];
       const seen = new Set();
-      while (true) {
-        if (cancelled) throw new Error('已取消读取。');
+      let baseComplete = readDetails && wasActive;
+      if (!baseComplete) while (true) {
+        if (cancelled) throw new Error('已取消读取；基础索引进度已暂存。');
         if (binder.hidden) throw new Error('已离开图鉴，读取已停止。');
         const entries = [...list.querySelectorAll('article.binder-card')]
           .map((article, i) => readEntry(article, collected.length + i));
         for (const record of entries) {
-          if (seen.has(record.key)) throw new Error('图鉴翻页未完成，请重新读取。');
-          readAttributes(record);
+          if (seen.has(record.key)) throw new Error('图鉴翻页未完成，请重试。');
           seen.add(record.key);
+          const saved = cached.get(record.key);
+          if (saved?.attributesComplete) {
+            record.attributes = saved.attributes;
+            record.attributesComplete = true;
+          }
           collected.push(record);
         }
-        status.textContent = `正在读取 · ${collected.length} 张，含六项属性…`;
-        // Yield only after returning to the binder, so opening card details never paints over it.
-        await new Promise(resolve => setTimeout(resolve, 0));
-        if (cancelled) throw new Error('已取消读取。');
+        await writeCache(entries.map(record => {
+          const saved = cached.get(record.key);
+          if (saved?.attributesComplete) {
+            record.attributes = saved.attributes;
+            record.attributesComplete = true;
+          }
+          return record;
+        }));
+        status.textContent = `正在建立基础索引 · 已读取 ${collected.length} 张${cacheWarning}`;
+        await yieldToPage();
+        if (cancelled) throw new Error('已取消读取；基础索引进度已暂存。');
         if (binder.hidden) throw new Error('已离开图鉴，读取已停止。');
         const next = nativePager.querySelector('[data-page="1"]');
-        if (!next || next.disabled) break;
+        if (!next || next.disabled) {
+          baseComplete = true;
+          break;
+        }
         next.click();
       }
-      records = collected;
-      sourceCount = nativeCount();
-      page = 0;
-      success = true;
+      if (baseComplete) {
+        if (!(readDetails && wasActive)) {
+          await pruneCache(seen);
+          records = collected;
+          sourceCount = nativeCount() || String(collected.length);
+          page = 0;
+        }
+        success = true;
+      }
+      if (readDetails && success) {
+        // Re-enter native full-list mode, then process its pages in order.
+        document.querySelector('#allTab').click();
+        for (const tier of selectedTiers()) document.querySelector(`#tierFilter [data-tier="${tier}"]`).click();
+        while (nativePager.querySelector('[data-page="-1"]') && !nativePager.querySelector('[data-page="-1"]').disabled) {
+          nativePager.querySelector('[data-page="-1"]').click();
+        }
+        const remaining = new Set(records.filter(record => !record.attributesComplete).map(record => record.key));
+        for (const record of records) {
+          if (cancelled) break;
+          if (binder.hidden) throw new Error('已离开图鉴，属性补全已停止。');
+          let entry = [...list.querySelectorAll('[data-person]')].find(item => item.dataset.person === record.key);
+          while (!entry) {
+            const next = nativePager.querySelector('[data-page="1"]');
+            if (!next || next.disabled) break;
+            next.click();
+            await yieldToPage();
+            entry = [...list.querySelectorAll('[data-person]')].find(item => item.dataset.person === record.key);
+          }
+          if (!entry) throw new Error('卡片列表已变化，请重新建立基础索引。');
+          if (!remaining.has(record.key)) continue;
+          readAttributes(record);
+          record.attributesComplete = true;
+          const completed = completeAttributeCount();
+          status.textContent = `正在补全六项属性 · 已提交 ${completed} / ${records.length} 张${cacheWarning}`;
+          if (completed % cacheBatchSize === 0) {
+            await writeCache(records.filter(item => item.attributesComplete).slice(-cacheBatchSize));
+          }
+          await yieldToPage();
+        }
+        await writeCache(records.filter(record => record.attributesComplete).slice(-cacheBatchSize));
+        if (cancelled) message = '已取消属性补全；已完成进度已保存，可继续。';
+      }
     } catch (error) {
       message = error.message;
     } finally {
       document.querySelector('#allTab').click();
-      if (savedTier !== undefined) document.querySelector(`#tierFilter [data-tier="${savedTier}"]`).click();
+      for (const tier of savedTiers) document.querySelector(`#tierFilter [data-tier="${tier}"]`)?.click();
       if (savedFavorites) document.querySelector('#favoritesTab').click();
       if (viewport) viewport.scrollTop = scroll;
       binder.classList.remove('cards-catalog-building');
       building = false;
       active = success || wasActive;
       tools.setAttribute('aria-busy', 'false');
-      build.textContent = active ? '重新读取卡片' : '读取全部卡片';
+      build.textContent = active ? '刷新基础索引' : '建立基础索引';
       setControls(active);
+      updateEnrichButton();
       observe();
       render();
-      if (!success) status.textContent = message;
+      if (message) status.textContent = `${message}${cacheWarning}`;
     }
   }
+
+  const buildIndex = () => runIndex(false);
+  const enrichIndex = () => runIndex(true);
 
   function syncFavorite(key, button) {
     const record = records.find(record => record.key === key);
@@ -734,10 +910,14 @@ window.cardsAutoUserscriptVersion = "1.2.2";
     });
   }, true);
   build.addEventListener('click', buildIndex);
+  enrich.addEventListener('click', enrichIndex);
   for (const control of [search, sort, direction]) {
     control.addEventListener(control === search ? 'input' : 'change', () => {
       page = 0;
       render();
+      if (control === sort && sort.value.startsWith('attribute-') && completeAttributeCount() < records.length) {
+        enrichIndex();
+      }
     });
   }
   pager.addEventListener('click', event => {
