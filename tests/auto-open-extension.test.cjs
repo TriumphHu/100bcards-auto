@@ -141,3 +141,79 @@ test('integrated auto opener and catalog share the extension safely', { timeout:
     }
   });
 });
+
+test('resumes tearing a past-life pack after the name prompt closes', { timeout: 20_000 }, async t => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  t.after(() => browser.close());
+  const { context, page } = await fixture(browser);
+  try {
+    await page.evaluate(() => {
+      window.fixture.auto.inventory = { 'past:1': 1 };
+      window.fixture.renderHome();
+      window.fixture.show('home');
+      document.querySelector('#marketButton').textContent = '市场 0';
+      document.querySelector('#marketFree [data-free]').disabled = true;
+      document.querySelector('#levelChest').textContent = '宝箱 0';
+
+      const previousDialog = document.querySelector('#dialog');
+      const dialog = document.createElement('dialog');
+      dialog.id = 'dialog';
+      dialog.setAttribute('aria-labelledby', 'dialogTitle');
+      dialog.innerHTML = '<h2 id="dialogTitle" tabindex="-1"></h2><div id="dialogBody"></div>';
+      previousDialog.replaceWith(dialog);
+      window.fixture.namePack = { accepted: '', prompts: 0, pouchClicks: 0, draws: 0 };
+      document.addEventListener('click', event => {
+        if (event.target.closest('#pouch')) {
+          event.stopImmediatePropagation();
+          const flow = window.fixture.namePack;
+          flow.pouchClicks++;
+          if (!flow.accepted) {
+            flow.prompts++;
+            dialog.querySelector('#dialogTitle').textContent = '前世回忆包';
+            dialog.querySelector('#dialogBody').innerHTML =
+              '<input id="pastInput" type="text" placeholder="你的名字">' +
+              '<button type="button" data-past>确定</button>';
+            dialog.showModal();
+          } else {
+            flow.draws++;
+            window.fixture.auto.draws++;
+            window.fixture.auto.pile = 0;
+            const pile = document.querySelector('#pileCount');
+            if (pile) pile.textContent = '0';
+            const count = Number((document.querySelector('#homeCount').textContent.match(/\d+/) || ['0'])[0]);
+            document.querySelector('#homeCount').textContent = `已开启 ${count + 1} 包`;
+            window.fixture.show('result');
+            document.querySelector('#againButton').hidden = false;
+            document.querySelector('#againButton').textContent = '下一包';
+          }
+          return;
+        }
+        if (event.target.closest('[data-past]')) {
+          event.stopImmediatePropagation();
+          const name = dialog.querySelector('#pastInput').value.trim();
+          if (!name) return;
+          window.fixture.namePack.accepted = name;
+          dialog.close();
+        }
+      }, true);
+    });
+
+    await page.locator('#cards-auto-panel [data-name]').fill('测试名字');
+    await page.locator('#cards-auto-panel [data-start]').click();
+    await page.waitForFunction(() => window.fixture.namePack.accepted === '测试名字', undefined, { timeout: 5_000 });
+    await page.waitForFunction(() => window.fixture.namePack.draws === 1 &&
+      !document.querySelector('#resultView').hidden, undefined, { timeout: 5_000 });
+    assert.deepEqual(await page.evaluate(() => ({
+      ...window.fixture.namePack,
+      namesakeOpened: window.cardsAuto.state.namesakeOpened,
+      running: window.cardsAuto.state.running
+    })), {
+      accepted: '测试名字', prompts: 1, pouchClicks: 2, draws: 1,
+      namesakeOpened: 1, running: true
+    });
+    await page.locator('#cards-auto-panel [data-stop]').click();
+    await stopped(page);
+  } finally {
+    await context.close();
+  }
+});

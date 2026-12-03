@@ -50,7 +50,7 @@ The extension only runs on `100bcards.com` and does not upload card data or dire
 
 ## Validation
 
-Extension regression tests use Playwright and a locally installed Chrome: `node --test` (the environment must be able to load the `playwright` module). Coverage includes catalog search/sorting, native actions, the auto opener, recovery when upgrade dialogs interrupt pending actions, and coordination between both features. On Windows, Edge also validates unpacked extension loading. The extension itself needs neither Node.js nor Playwright.
+Extension regression tests use Playwright and a locally installed Chrome: `node --test` (the environment must be able to load the `playwright` module). Coverage includes catalog search/sorting, native actions, resuming the auto opener after a Past Life Pack name prompt, recovery when upgrade dialogs interrupt pending actions, and coordination between both features. On Windows, Edge also validates unpacked extension loading. The extension itself needs neither Node.js nor Playwright.
 
 After changing extension sources, run `node scripts/build-userscript.cjs`; use `node scripts/build-userscript.cjs --check` to detect a stale generated file. Userscript tests cover touch-sized narrow viewports, dragging, reinjection and core behavior. These run in desktop Chromium mobile emulation; actual Android Edge and script-manager integration have not yet been verified on a phone.
 

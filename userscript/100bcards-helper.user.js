@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         100bcards 助手
 // @namespace    https://github.com/TriumphHu/100bcards-auto
-// @version      1.2.1
+// @version      1.2.2
 // @description  自动领取免费卡包和等级宝箱、处理名字包，并为图鉴添加名字搜索与六项属性排序。
 // @match        https://100bcards.com/*
 // @run-at       document-idle
@@ -63,6 +63,7 @@
   };
   let baseline = 0;
   let pendingSelection = null;
+  let pendingNameTear = false;
   let skipCurrent = false;
   let lastMarketCheck = 0;
   let emptyMarketBadge = null;
@@ -226,10 +227,12 @@
             key: 'Enter', code: 'Enter', bubbles: true
           }));
         }
-        const opened = await wait(() => visible($('#resultView')) ||
+        const opened = await wait(() => !visible(dialog) || visible($('#resultView')) ||
           total() > beforeTotal || number($('#pileCount')) < beforePile, '提交卡包名字');
-        if (opened && (visible($('#resultView')) || total() > beforeTotal ||
-            number($('#pileCount')) < beforePile)) state.namesakeOpened++;
+        const packOpened = visible($('#resultView')) || total() > beforeTotal ||
+          number($('#pileCount')) < beforePile;
+        if (opened && packOpened) state.namesakeOpened++;
+        else if (opened && !visible(dialog)) pendingNameTear = true;
         return true;
       }
       throw new Error('遇到需要手动处理的弹窗，已停止。');
@@ -294,6 +297,15 @@
           return !current || number(current) < chestCount;
         }, '领取右上角宝箱');
         if (confirmed) state.chests++;
+        return true;
+      }
+      if (pendingNameTear) {
+        status('继续开包');
+        click($('#pouch'));
+        pendingNameTear = false;
+        const opened = await wait(() => visible($('#resultView')) || visible($('#dialog')),
+          '开包动画');
+        if (opened && visible($('#resultView'))) state.namesakeOpened++;
         return true;
       }
       const packs = [...document.querySelectorAll('#tray button[data-pack]')];
