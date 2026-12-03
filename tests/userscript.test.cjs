@@ -49,6 +49,8 @@ test('userscript works with touch input and a narrow viewport', { timeout: 60_00
     for (const width of [360, 390]) {
       const { context, page } = await fixture(browser, width);
       try {
+        const manifest = JSON.parse(await fs.readFile(path.join(root, 'extension/manifest.json'), 'utf8'));
+        assert.equal(await page.locator(`${panel} [data-version]`).textContent(), `v${manifest.version}`);
         await page.locator(`${panel} summary`).tap();
         const bounds = await page.locator(`${panel}, ${panel} input, ${panel} button, ${tools}, ${tools} input, ${tools} select, ${tools} button`)
           .evaluateAll(nodes => nodes.map(node => {

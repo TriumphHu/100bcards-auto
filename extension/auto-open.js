@@ -35,6 +35,11 @@
     running: false, busy: false, opened: 0, claimed: 0, chests: 0,
     namesakeOpened: 0, name: '', upgrades: 0
   };
+  let version = window.cardsAutoUserscriptVersion;
+  try {
+    version = window.chrome?.runtime?.getManifest?.().version || version;
+  } catch {}
+  version ||= 'dev';
   let baseline = 0;
   let pendingSelection = null;
   let pendingNameTear = false;
@@ -52,7 +57,8 @@
   panel.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;' +
     'width:255px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:14px;border-radius:12px;background:#221a38;color:white;' +
     'box-shadow:0 4px 22px #0006;font:14px/1.6 sans-serif;text-align:left';
-  panel.innerHTML = '<summary style="cursor:pointer;font-weight:700">自动开包</summary><div data-status>准备就绪</div>' +
+  panel.innerHTML = '<summary style="cursor:pointer;font-weight:700">自动开包 ' +
+    '<small data-version style="margin-left:5px;opacity:.7;font-size:.75em"></small></summary><div data-status>准备就绪</div>' +
     '<div data-counts></div><div style="display:flex;gap:8px;margin-top:8px">' +
     '<button type="button" data-start>开始</button>' +
     '<button type="button" data-stop>停止</button></div>' +
@@ -60,6 +66,7 @@
     '<input type="text" data-name autocomplete="off" ' +
     'style="box-sizing:border-box;width:100%;margin-top:4px;padding:5px"></label>' +
     '<small>填写后用于需要名字的卡包；留空时跳过。库存处理完后每分钟检查市场，点停止结束。查看图鉴时自动停止。</small>';
+  panel.querySelector('[data-version]').textContent = `v${version}`;
   for (const button of panel.querySelectorAll('button')) {
     button.style.cssText = 'padding:6px 16px;border:0;border-radius:6px;' +
       'background:#ebdcff;color:#211332;cursor:pointer;font:inherit';

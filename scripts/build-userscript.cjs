@@ -36,6 +36,8 @@ const userscript = `// ==UserScript==
   (document.head || document.documentElement).append(style);
 })();
 
+window.cardsAutoUserscriptVersion = ${JSON.stringify(manifest.version)};
+
 ${scripts}
 `;
 

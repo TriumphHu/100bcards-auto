@@ -15,6 +15,12 @@ async function fixture(browser) {
   await page.route('https://100bcards.com/**', route => route.fulfill({ contentType: 'text/html', body: html }));
   await page.goto('https://100bcards.com/');
   const manifest = JSON.parse(await fs.readFile(path.join(root, 'extension/manifest.json'), 'utf8'));
+  await page.evaluate(version => {
+    Object.defineProperty(window, 'chrome', {
+      configurable: true,
+      value: { runtime: { getManifest: () => ({ version }) } }
+    });
+  }, manifest.version);
   for (const css of manifest.content_scripts[0].css) {
     await page.addStyleTag({ path: path.join(root, 'extension', css) });
   }
@@ -24,7 +30,7 @@ async function fixture(browser) {
   if (!await page.locator(panel).evaluate(element => element.open)) {
     await page.locator(`${panel} summary`).click();
   }
-  return { context, page };
+  return { context, page, manifest };
 }
 
 async function stopped(page) {
@@ -36,10 +42,11 @@ test('integrated auto opener and catalog share the extension safely', { timeout:
   t.after(() => browser.close());
 
   await t.test('loads both tools once and waits for an explicit start', async () => {
-    const { context, page } = await fixture(browser);
+    const { context, page, manifest } = await fixture(browser);
     try {
       assert.equal(await page.locator(panel).count(), 1);
       assert.equal(await page.locator(tools).count(), 1);
+      assert.equal(await page.locator(`${panel} [data-version]`).textContent(), `v${manifest.version}`);
       assert.deepEqual(await page.evaluate(() => window.fixture.events.auto), []);
       assert.equal(await page.evaluate(() => window.cardsAuto.state.running), false);
       await page.addScriptTag({ path: path.join(root, 'extension/auto-open.js') });
