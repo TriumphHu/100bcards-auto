@@ -50,7 +50,7 @@
 
 ## 验证
 
-扩展回归测试使用 Playwright 和本机 Chrome，运行 `node --test`（需要环境中可以加载 `playwright` 模块）。覆盖图鉴搜索与排序、原生操作、自动开包及两项功能互斥；Windows 上另用 Edge 验证解压加载。扩展本身无需 Node.js 或 Playwright。
+扩展回归测试使用 Playwright 和本机 Chrome，运行 `node --test`（需要环境中可以加载 `playwright` 模块）。覆盖图鉴搜索与排序、原生操作、自动开包、升级弹窗打断等待后的恢复及两项功能互斥；Windows 上另用 Edge 验证解压加载。扩展本身无需 Node.js 或 Playwright。
 
 修改扩展源码后运行 `node scripts/build-userscript.cjs` 更新用户脚本，使用 `node scripts/build-userscript.cjs --check` 检查生成文件是否同步。用户脚本另有触屏窄视口、拖动、重复注入和功能回归测试；这些是桌面 Chromium 的手机模拟，尚未完成实际安卓 Edge 与脚本管理器的真机验证。
 

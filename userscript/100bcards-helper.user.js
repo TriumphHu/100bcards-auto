@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         100bcards 助手
 // @namespace    https://github.com/TriumphHu/100bcards-auto
-// @version      1.2.0
+// @version      1.2.1
 // @description  自动领取免费卡包和等级宝箱、处理名字包，并为图鉴添加名字搜索与六项属性排序。
 // @match        https://100bcards.com/*
 // @run-at       document-idle
@@ -145,10 +145,15 @@
     panel.querySelector('[data-counts]').textContent =
       `本次开 ${state.opened} 包 · 领取 ${state.claimed} 项 · 宝箱领取 ${state.chests} 次 · 同名包 ${state.namesakeOpened} 个 · 升级 ${state.upgrades} 次`;
   };
-  const wait = async (test, label, timeout = 15000) => {
-    const end = Date.now() + timeout;
+  const upgradePending = () => {
+    const dialog = $('#levelDialog');
+    return dialog ? visible(dialog) : visible($('#levelDialogOk'));
+  };
+  const wait = async (test, label, { interruptOnUpgrade = true } = {}) => {
+    const end = Date.now() + 15000;
     while (state.running && Date.now() < end) {
       if (test()) return true;
+      if (interruptOnUpgrade && upgradePending()) return false;
       await sleep(100);
     }
     if (!state.running) return false;
@@ -161,21 +166,24 @@
   const settleHome = async () => {
     if (!await wait(() => visible($('#homeView')) && ready($('#pouch')),
       '返回主页')) return false;
+    if (upgradePending()) return false;
     // Selecting a tray pack animates the existing DOM; visibility alone is insufficient.
     await sleep(800);
-    return state.running;
+    return state.running && !upgradePending();
   };
   const resultSignature = () => $('#resultView')?.textContent;
   const claimLabel = el => [...el.childNodes].filter(node => node.nodeType === 3)
     .map(node => node.textContent).join('').trim();
 
   async function step() {
-    const upgrade = $('#levelDialogOk');
-    if (ready(upgrade)) {
+    if (upgradePending()) {
       status('关闭升级提醒');
-      click(upgrade);
-      state.upgrades++;
-      await wait(() => !visible(upgrade), '关闭升级提醒');
+      if (!await wait(() => ready($('#levelDialogOk')), '等待升级按钮',
+        { interruptOnUpgrade: false })) return false;
+      click($('#levelDialogOk'));
+      const confirmed = await wait(() => !upgradePending(), '关闭升级提醒',
+        { interruptOnUpgrade: false });
+      if (confirmed) state.upgrades++;
       return true;
     }
     if (visible($('#dialog'))) {
@@ -219,8 +227,7 @@
           }));
         }
         const opened = await wait(() => visible($('#resultView')) ||
-          total() > beforeTotal || number($('#pileCount')) < beforePile ||
-          ready($('#levelDialogOk')), '提交卡包名字');
+          total() > beforeTotal || number($('#pileCount')) < beforePile, '提交卡包名字');
         if (opened && (visible($('#resultView')) || total() > beforeTotal ||
             number($('#pileCount')) < beforePile)) state.namesakeOpened++;
         return true;
@@ -229,9 +236,9 @@
     }
     if (visible($('#resultView'))) {
       const next = $('#againButton');
-      if (!await wait(() => ready(next) || ready($('#levelDialogOk')),
+      if (!await wait(() => ready(next),
         '显示下一步按钮')) return true;
-      if (ready($('#levelDialogOk'))) return true;
+      if (upgradePending()) return true;
       const label = next.textContent.trim();
       if (!['下一张', '下一包'].includes(label)) {
         throw new Error(`未识别的操作“${label}”，已停止。`);
@@ -239,8 +246,8 @@
       const before = resultSignature();
       status(label);
       click(next);
-      await wait(() => visible($('#homeView')) || ready($('#levelDialogOk')) ||
-        resultSignature() !== before, label);
+      if (!await wait(() => visible($('#homeView')) ||
+        resultSignature() !== before, label)) return true;
       if (visible($('#homeView'))) await settleHome();
       return true;
     }
@@ -273,7 +280,7 @@
       if (marketCheckDue || marketBadgeChanged) {
         status('检查市场免费卡包');
         click($('#marketButton'));
-        await wait(() => visible($('#marketView')) || ready($('#levelDialogOk')),
+        await wait(() => visible($('#marketView')),
           '进入市场');
         return true;
       }
@@ -299,24 +306,34 @@
         // The tray scrolls horizontally. Bring the chosen pack into view before clicking.
         safe.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
         await sleep(100);
+        if (!state.running || upgradePending()) {
+          pendingSelection = null;
+          return state.running;
+        }
         click(safe);
         if (!await wait(() => {
           const remaining = [...document.querySelectorAll('#tray button[data-pack]')]
             .find(el => el.dataset.pack === key);
           return !remaining || number(remaining) < beforeCount;
-        }, '切换卡包')) return true;
-        if (!await settleHome()) return true;
-        await wait(() => !$('#packWrap').getAnimations({ subtree: true }).some(animation =>
-          animation.playState === 'running' &&
-          animation.effect?.getTiming().iterations !== Infinity), '选包动画');
+        }, '切换卡包')) {
+          pendingSelection = null;
+          return state.running;
+        }
         skipCurrent = false;
         return true;
       }
       if (number($('#pileCount')) > 0 && !skipCurrent) {
+        if (pendingSelection) {
+          if (!await settleHome()) return true;
+          if (!await wait(() => !$('#packWrap').getAnimations({ subtree: true }).some(animation =>
+            animation.playState === 'running' &&
+            animation.effect?.getTiming().iterations !== Infinity), '选包动画')) return true;
+        }
+        if (upgradePending()) return true;
         status('正在开包');
         click($('#pouch'));
         const opened = await wait(() => visible($('#resultView')) ||
-          visible($('#dialog')) || ready($('#levelDialogOk')), '开包动画');
+          visible($('#dialog')), '开包动画');
         if (opened) pendingSelection = null;
         return true;
       }
@@ -332,7 +349,7 @@
       return state.running;
     }
     await wait(() => visible($('#homeView')) || visible($('#resultView')) ||
-      visible($('#marketView')) || visible($('#dialog')) || ready($('#levelDialogOk')),
+      visible($('#marketView')) || visible($('#dialog')),
       '页面切换');
     return true;
   }
@@ -364,7 +381,7 @@
       }
       if (visible($('#binderView')) || visible($('#trophyView'))) {
         click($('#homeButton'));
-        if (!await settleHome()) return;
+        await settleHome();
       }
       while (state.running && await step()) await sleep(200);
     } catch (error) {

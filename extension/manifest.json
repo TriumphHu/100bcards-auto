@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "100bcards 助手",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "自动领取免费卡包和等级宝箱、处理名字包，并为图鉴添加名字搜索与六项属性排序。",
   "content_scripts": [
     {
