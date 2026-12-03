@@ -14,7 +14,7 @@
 
 ## 电脑扩展安装
 
-建议从 [GitHub 最新 Release](https://github.com/TriumphHu/100bcards-auto/releases/latest) 下载 `100bcards-auto-extension-v1.2.2.zip`。解压后，在 Chrome 的 `chrome://extensions/` 或 Edge 的 `edge://extensions/` 开启开发者模式，点击“加载已解压的扩展程序”，选择解压出来且里面直接包含 `manifest.json` 的文件夹。刷新游戏页面后即可使用。Release 压缩包只包含可加载的扩展文件；也可以在 Code → Download ZIP 下载整个源码仓库。
+建议从 [GitHub 最新 Release](https://github.com/TriumphHu/100bcards-auto/releases/latest) 下载 `100bcards-auto-extension-v1.2.3.zip`。解压后，在 Chrome 的 `chrome://extensions/` 或 Edge 的 `edge://extensions/` 开启开发者模式，点击“加载已解压的扩展程序”，选择解压出来且里面直接包含 `manifest.json` 的文件夹。刷新游戏页面后即可使用。Release 压缩包只包含可加载的扩展文件；也可以在 Code → Download ZIP 下载整个源码仓库。
 
 如果目前安装的是旧版扩展，先在扩展管理页移除旧扩展，再从新解压的文件夹加载；单击旧扩展的“重新加载”只会重新读取原文件夹，不会下载 GitHub 上的新版本。以后更新时，下载最新 Release 并解压到固定文件夹后，在扩展管理页重新加载该扩展，再刷新游戏页面。刷新也会结束之前的 Console 脚本，之后只运行扩展即可。游戏进度保存在网站数据中，移除扩展不会删除游戏存档。
 

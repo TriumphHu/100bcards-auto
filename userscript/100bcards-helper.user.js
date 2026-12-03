@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         100bcards 助手
 // @namespace    https://github.com/TriumphHu/100bcards-auto
-// @version      1.2.2
+// @version      1.2.3
 // @description  自动领取免费卡包和等级宝箱、处理名字包，并为图鉴添加名字搜索与六项属性排序。
 // @match        https://100bcards.com/*
 // @run-at       document-idle
@@ -23,7 +23,7 @@
   (document.head || document.documentElement).append(style);
 })();
 
-window.cardsAutoUserscriptVersion = "1.2.2";
+window.cardsAutoUserscriptVersion = "1.2.3";
 
 // Source: extension/auto-open.js
 (() => {
