@@ -14,7 +14,7 @@ An auto pack opener and catalog search/sorting helper for [100bcards.com](https:
 
 ## Desktop extension installation
 
-We recommend downloading `100bcards-auto-extension.zip` from the [latest GitHub Release](https://github.com/TriumphHu/100bcards-auto/releases/latest). Extract it, enable Developer mode at `chrome://extensions/` in Chrome or `edge://extensions/` in Edge, click **Load unpacked**, and select the extracted folder that directly contains `manifest.json`. Then refresh the game. The Release ZIP contains only the ready-to-load extension; **Code → Download ZIP** remains available for the full source repository.
+We recommend downloading `100bcards-auto-extension-v1.2.2.zip` from the [latest GitHub Release](https://github.com/TriumphHu/100bcards-auto/releases/latest). Extract it, enable Developer mode at `chrome://extensions/` in Chrome or `edge://extensions/` in Edge, click **Load unpacked**, and select the extracted folder that directly contains `manifest.json`. Then refresh the game. The Release ZIP contains only the ready-to-load extension; **Code → Download ZIP** remains available for the full source repository.
 
 If an older extension is installed, remove it in the extension manager before loading the newly extracted folder. **Reload** only rereads the folder already loaded by the browser; it does not download new files from GitHub. For future updates, download the latest Release, extract it to a fixed folder, reload the extension, and refresh the game. Refreshing also ends any previously pasted Console script; use the extension afterward. Game progress is stored by the website, so removing the extension does not erase the game save.
 

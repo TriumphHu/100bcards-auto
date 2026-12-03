@@ -6,7 +6,7 @@
 
 ## 安装
 
-1. 从 [GitHub 最新 Release](https://github.com/TriumphHu/100bcards-auto/releases/latest) 下载 `100bcards-auto-extension.zip` 并解压。Release 压缩包中直接包含 `manifest.json` 和扩展所需文件。
+1. 从 [GitHub 最新 Release](https://github.com/TriumphHu/100bcards-auto/releases/latest) 下载 `100bcards-auto-extension-v1.2.2.zip` 并解压。Release 压缩包中直接包含 `manifest.json` 和扩展所需文件。
 2. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
 3. 开启“开发者模式”，点击“加载已解压的扩展程序”，选择解压后直接包含 `manifest.json` 的文件夹。
 4. 在原来玩游戏的同一浏览器、同一配置中刷新 `https://100bcards.com/`，进入“图鉴”。
